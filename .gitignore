@@ -1,0 +1,109 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+node_modules
+# uv
+.uv/
+uv.lock
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+test-results/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# AI agent runtimes (output targets)
+.claude
+.opencode
+
+/AGENTS.md
+/CLAUDE.md
+
+# Local development
+.local/
+.env
+.env.local
+*.local.json
+settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temp files
+tmp/
+temp/
+*.tmp
+
+# Archives
+_archive
+.mcp.json
+
+# Git worktrees
+.worktrees/
+.worktree-ports
+.worktree-dev.pid
+worktree-status.toml
+
+# TypeScript/Bun build artifacts
+.turbo/
+*.tsbuildinfo
+ts/packages/core/tsconfig.tsbuildinfo
+/videos
+/.playwright-mcp.agents/configs/
+.opencode/opencode-config.global.json

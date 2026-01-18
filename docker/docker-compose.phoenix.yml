@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
+# Phoenix observability service for OpenCode LLM tracing
+#
+# Usage:
+#   docker compose -f docker-compose.phoenix.yml up -d
+#   docker compose -f docker-compose.phoenix.yml down
+#
+# Ports:
+#   - 19060: Phoenix UI + OTLP HTTP collector
+#   - 19061: OTLP gRPC collector
+#
+# Environment:
+#   PHOENIX_PORT (default: 19060) - HTTP/UI port
+#   PHOENIX_GRPC_PORT (default: 19061) - gRPC port
+#   PHOENIX_DB_PASSWORD (default: phoenix) - PostgreSQL password
+
+services:
+  phoenix:
+    image: arizephoenix/phoenix:12.28.1
+    container_name: agentic-phoenix
+    ports:
+      - "${PHOENIX_PORT:-19060}:6006"
+      - "${PHOENIX_GRPC_PORT:-19061}:4317"
+    environment:
+      - PHOENIX_SQL_DATABASE_URL=postgresql://phoenix:${PHOENIX_DB_PASSWORD:-phoenix}@phoenix_db:5432/phoenix
+      - PHOENIX_ENABLE_PROMETHEUS=true
+      - PHOENIX_DEFAULT_RETENTION_POLICY_DAYS=30
+      - PHOENIX_LOG_LEVEL=INFO
+    networks:
+      - phoenix-network
+    depends_on:
+      phoenix_db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  phoenix_db:
+    image: postgres:16-alpine
+    container_name: agentic-phoenix-db
+    environment:
+      - POSTGRES_USER=phoenix
+      - POSTGRES_PASSWORD=${PHOENIX_DB_PASSWORD:-phoenix}
+      - POSTGRES_DB=phoenix
+    volumes:
+      - phoenix_db_data:/var/lib/postgresql/data
+    networks:
+      - phoenix-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phoenix -d phoenix"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  phoenix_db_data:
+    driver: local
+
+networks:
+  phoenix-network:
+    driver: bridge
