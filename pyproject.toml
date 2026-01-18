@@ -1,0 +1,15 @@
+[project]
+name = "prompts2process"
+version = "0.1.0"
+description = "Prompts to Process: Engineering Agentic Development Environments - Workshop Materials"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mkdocs-material>=9.5",
+    "mkdocs-git-revision-date-localized-plugin>=1.2",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+]
