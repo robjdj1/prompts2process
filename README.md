@@ -1,6 +1,8 @@
-# Prompts to Process : Engineering Agentic Development Environments 
+# Prompts to Process : Engineering Agentic Development Environments
 
-This is companion repo for the Prompts to Process workshop for 2026 AI Symposium in Huntsville, Alabama. 
+This is companion repo for the Prompts to Process workshop for 2026 AI Symposium in Huntsville, Alabama.
+
+**Documentation:** https://cfi-pub.gitlab.io/prompts2process/ 
 
 ## From Prompts to Processes: Engineering Agentic Development Environments
 
