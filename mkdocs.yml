@@ -1,9 +1,9 @@
 site_name: "Prompts to Process"
 site_description: "Engineering Agentic Development Environments - Workshop Materials"
-site_url: https://namespace.gitlab.io/prompts2process/
+site_url: https://cfi-pub.gitlab.io/prompts2process/
 
 repo_name: prompts2process
-repo_url: https://gitlab.com/namespace/prompts2process
+repo_url: https://gitlab.com/cfi-pub/prompts2process
 
 theme:
   name: material

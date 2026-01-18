@@ -29,7 +29,6 @@ env/
 node_modules
 # uv
 .uv/
-uv.lock
 
 # Testing
 .pytest_cache/
@@ -99,6 +98,10 @@ _archive
 .worktree-ports
 .worktree-dev.pid
 worktree-status.toml
+
+# MkDocs
+site/
+public/
 
 # TypeScript/Bun build artifacts
 .turbo/
