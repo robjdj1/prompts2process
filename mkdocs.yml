@@ -70,6 +70,10 @@ nav:
   - Concepts:
       - concepts/index.md
       - Subagents: concepts/subagents.md
+      - Agent Skills:
+          - concepts/skills/index.md
+          - Skill Anatomy: concepts/skills/anatomy.md
+          - Design Principles: concepts/skills/design-principles.md
       - Agent Tools:
           - concepts/tools/index.md
           - Read: concepts/tools/read.md

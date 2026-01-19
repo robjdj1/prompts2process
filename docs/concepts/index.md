@@ -6,7 +6,7 @@ Deep dives into the core concepts of agentic development environments.
 
 - [Agent Runtimes](runtimes/index.md) - Execution environments for AI coding agents (Claude Code, Opencode)
 - [Subagents](subagents.md) - Child agents with isolated context windows for parallel and specialized tasks
-- Agent Skills - *Coming soon*
+- [Agent Skills](skills/index.md) - Reusable instruction packages with progressive disclosure for context efficiency
 - [Agent Tools](tools/index.md) - Built-in tools, MCP, and the "Bash is All You Need" philosophy
 - [Monitoring](monitoring/index.md) - LLM observability with OpenTelemetry, GenAI conventions, and Arize Phoenix
 - Hooks and Lifecycle Events - *Coming soon*
