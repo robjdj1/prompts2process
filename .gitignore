@@ -91,7 +91,6 @@ temp/
 
 # Archives
 _archive
-.mcp.json
 
 # Git worktrees
 .worktrees/
