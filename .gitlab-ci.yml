@@ -35,8 +35,18 @@ build-devcontainers:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
   script:
-    - docker build -f .devcontainer/Dockerfile -t devcontainer-standard .devcontainer/
-    - docker build -f .devcontainer/Dockerfile.secure -t devcontainer-secure .devcontainer/
+    - docker build -f .devcontainer/Dockerfile
+        --build-arg INSTALL_CLAUDE_CODE=true
+        --build-arg INSTALL_OPENCODE=true
+        -t devcontainer-standard .devcontainer/
+    - docker build -f .devcontainer/Dockerfile.secure
+        --build-arg INSTALL_CLAUDE_CODE=true
+        -t devcontainer-secure .devcontainer/
+    - docker save devcontainer-standard devcontainer-secure -o images.tar
+  artifacts:
+    paths:
+      - images.tar
+    expire_in: 1 hour
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
@@ -45,7 +55,7 @@ build-devcontainers:
       changes:
         - .devcontainer/**/*
 
-# Devcontainer profile tests
+# Smoke test devcontainer images
 test-devcontainers:
   image: docker:24
   stage: test
@@ -54,11 +64,23 @@ test-devcontainers:
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
-  before_script:
-    - apk add --no-cache nodejs npm bash curl
-    - npm install -g @devcontainers/cli
+  needs:
+    - build-devcontainers
   script:
-    - bash .devcontainer/tests/run-all-tests.sh
+    - docker load -i images.tar
+
+    # Smoke test standard image
+    - docker run --rm devcontainer-standard node --version
+    - docker run --rm devcontainer-standard uv --version
+    - docker run --rm devcontainer-standard python3 --version
+    - docker run --rm devcontainer-standard claude --version
+    - docker run --rm devcontainer-standard opencode --version
+
+    # Smoke test secure image
+    - docker run --rm devcontainer-secure iptables --version
+
+    # Test project dependencies (--strict omitted: git history unavailable in container)
+    - docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace devcontainer-standard bash -c "uv sync --frozen && uv run mkdocs build"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
