@@ -1,5 +1,7 @@
 #!/bin/bash
-# Test runner for a single devcontainer profile
+# Test runner for a single devcontainer profile (LOCAL USE ONLY)
+# CI uses direct docker run commands instead - see .gitlab-ci.yml
+#
 # Usage: ./test-profile.sh <profile-name>
 # Example: ./test-profile.sh claude-code
 

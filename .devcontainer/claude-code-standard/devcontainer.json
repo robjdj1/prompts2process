@@ -7,7 +7,6 @@
       "INSTALL_CLAUDE_CODE": "true"
     }
   },
-  "initializeCommand": "mkdir -p ~/.claude",
   "mounts": [
     "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind"
   ],
