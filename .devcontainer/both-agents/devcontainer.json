@@ -8,6 +8,7 @@
       "INSTALL_OPENCODE": "true"
     }
   },
+  "initializeCommand": "mkdir -p ~/.claude ~/.config/opencode",
   "mounts": [
     "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind",
     "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind"
