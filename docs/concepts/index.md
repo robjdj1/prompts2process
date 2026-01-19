@@ -9,8 +9,8 @@ Deep dives into the core concepts of agentic development environments.
 - [Agent Skills](skills/index.md) - Reusable instruction packages with progressive disclosure for context efficiency
 - [Agent Tools](tools/index.md) - Built-in tools, MCP, and the "Bash is All You Need" philosophy
 - [Monitoring](monitoring/index.md) - LLM observability with OpenTelemetry, GenAI conventions, and Arize Phoenix
-- Hooks and Lifecycle Events - *Coming soon*
+- [Hooks and Lifecycle Events](hooks/index.md) - Mechanical control points for intercepting and steering agent actions
 - Testing Strategies - *Coming soon*
 - Memory and Continual Learning - *Coming soon*
-- Git Worktree Workflows - *Coming soon*
+- [Git Worktree Workflows](worktrees/index.md) - Workspace isolation patterns for parallel agent development
 - Sandboxing Techniques - *Coming soon*

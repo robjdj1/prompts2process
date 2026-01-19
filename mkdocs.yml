@@ -87,6 +87,14 @@ nav:
           - OpenTelemetry: concepts/monitoring/opentelemetry.md
           - GenAI Conventions: concepts/monitoring/genai-conventions.md
           - Arize Phoenix: concepts/monitoring/arize-phoenix.md
+      - Hooks:
+          - concepts/hooks/index.md
+          - Event Model: concepts/hooks/events.md
+          - Patterns: concepts/hooks/patterns.md
+      - Worktrees:
+          - concepts/worktrees/index.md
+          - Workflows: concepts/worktrees/workflows.md
+          - Lifecycle: concepts/worktrees/lifecycle.md
       - Agent Runtimes:
           - concepts/runtimes/index.md
           - Claude Code: concepts/runtimes/claude-code.md
