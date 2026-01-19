@@ -8,8 +8,8 @@ Deep dives into the core concepts of agentic development environments.
 - [Subagents](subagents.md) - Child agents with isolated context windows for parallel and specialized tasks
 - Agent Skills - *Coming soon*
 - [Agent Tools](tools/index.md) - Built-in tools, MCP, and the "Bash is All You Need" philosophy
+- [Monitoring](monitoring/index.md) - LLM observability with OpenTelemetry, GenAI conventions, and Arize Phoenix
 - Hooks and Lifecycle Events - *Coming soon*
-- Tracing and Observability - *Coming soon*
 - Testing Strategies - *Coming soon*
 - Memory and Continual Learning - *Coming soon*
 - Git Worktree Workflows - *Coming soon*

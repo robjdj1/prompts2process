@@ -78,6 +78,11 @@ nav:
           - Bash: concepts/tools/bash.md
           - Grep: concepts/tools/grep.md
           - Glob: concepts/tools/glob.md
+      - Monitoring:
+          - concepts/monitoring/index.md
+          - OpenTelemetry: concepts/monitoring/opentelemetry.md
+          - GenAI Conventions: concepts/monitoring/genai-conventions.md
+          - Arize Phoenix: concepts/monitoring/arize-phoenix.md
       - Agent Runtimes:
           - concepts/runtimes/index.md
           - Claude Code: concepts/runtimes/claude-code.md
