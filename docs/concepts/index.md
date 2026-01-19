@@ -4,15 +4,13 @@ Deep dives into the core concepts of agentic development environments.
 
 ## Topics
 
-- Agent Runtimes
-- Agent Skills
-- Agent Tools (MCP)
-- Hooks and Lifecycle Events
-- Tracing and Observability
-- Subagent Patterns
-- Testing Strategies
-- Memory and Continual Learning
-- Git Worktree Workflows
-- Sandboxing Techniques
-
-*Content coming soon.*
+- [Agent Runtimes](runtimes/index.md) - Execution environments for AI coding agents (Claude Code, Opencode)
+- [Subagents](subagents.md) - Child agents with isolated context windows for parallel and specialized tasks
+- Agent Skills - *Coming soon*
+- Agent Tools (MCP) - *Coming soon*
+- Hooks and Lifecycle Events - *Coming soon*
+- Tracing and Observability - *Coming soon*
+- Testing Strategies - *Coming soon*
+- Memory and Continual Learning - *Coming soon*
+- Git Worktree Workflows - *Coming soon*
+- Sandboxing Techniques - *Coming soon*

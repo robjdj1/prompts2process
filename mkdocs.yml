@@ -69,6 +69,11 @@ nav:
       - setup/index.md
   - Concepts:
       - concepts/index.md
+      - Subagents: concepts/subagents.md
+      - Agent Runtimes:
+          - concepts/runtimes/index.md
+          - Claude Code: concepts/runtimes/claude-code.md
+          - Opencode: concepts/runtimes/opencode.md
   - Tutorials:
       - tutorials/index.md
   - Reference:

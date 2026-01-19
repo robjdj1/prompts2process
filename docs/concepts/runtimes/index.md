@@ -16,7 +16,8 @@ This workshop focuses on two primary agent runtimes: **[Claude Code](claude-code
 
 | Feature | Claude Code | Opencode | Cursor | Cline | Copilot |
 |---------|-------------|----------|--------|-------|---------|
-| **Subagents** | [✓](https://code.claude.com/docs/en/sub-agents) | [✓](https://opencode.ai/docs/agents/) | [✓](https://cursor.com/docs/agent/subagents) | ✗ | [✓](https://code.visualstudio.com/docs/copilot/customization/custom-agents) |
+| **Rules** | [✓](https://code.claude.com/docs/en/memory) | [✓](https://opencode.ai/docs/rules/) | [✓](https://docs.cursor.com/context/rules) | [✓](https://docs.cline.bot/features/cline-rules) | [✓](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot) |
+| **Subagents** | [✓](https://code.claude.com/docs/en/sub-agents) | [✓](https://opencode.ai/docs/agents/) | [✓](https://cursor.com/docs/agent/subagents) | ✗ | ✗ |
 | **Skills** | [✓](https://code.claude.com/docs/en/skills) | [✓](https://opencode.ai/docs/skills/) | [✓](https://cursor.com/docs/context/skills) | [✓](https://docs.cline.bot/features/skills) | [✓](https://code.visualstudio.com/docs/copilot/customization/agent-skills) |
 | **Slash Commands** | [✓](https://code.claude.com/docs/en/slash-commands) | [✓](https://opencode.ai/docs/commands/) | [✓](https://cursor.com/docs/context/commands) | [✓](https://docs.cline.bot/features/slash-commands) | [✓](https://docs.github.com/en/copilot/reference/cheat-sheet) |
 | **MCP** | [✓](https://code.claude.com/docs/en/mcp) | [✓](https://opencode.ai/docs/mcp-servers/) | [✓](https://cursor.com/docs/context/mcp) | [✓](https://docs.cline.bot/mcp/mcp-overview) | [✓](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) |
