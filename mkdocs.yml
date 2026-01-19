@@ -70,6 +70,14 @@ nav:
   - Concepts:
       - concepts/index.md
       - Subagents: concepts/subagents.md
+      - Agent Tools:
+          - concepts/tools/index.md
+          - Read: concepts/tools/read.md
+          - Write: concepts/tools/write.md
+          - Edit: concepts/tools/edit.md
+          - Bash: concepts/tools/bash.md
+          - Grep: concepts/tools/grep.md
+          - Glob: concepts/tools/glob.md
       - Agent Runtimes:
           - concepts/runtimes/index.md
           - Claude Code: concepts/runtimes/claude-code.md

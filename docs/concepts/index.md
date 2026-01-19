@@ -7,7 +7,7 @@ Deep dives into the core concepts of agentic development environments.
 - [Agent Runtimes](runtimes/index.md) - Execution environments for AI coding agents (Claude Code, Opencode)
 - [Subagents](subagents.md) - Child agents with isolated context windows for parallel and specialized tasks
 - Agent Skills - *Coming soon*
-- Agent Tools (MCP) - *Coming soon*
+- [Agent Tools](tools/index.md) - Built-in tools, MCP, and the "Bash is All You Need" philosophy
 - Hooks and Lifecycle Events - *Coming soon*
 - Tracing and Observability - *Coming soon*
 - Testing Strategies - *Coming soon*
