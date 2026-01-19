@@ -25,6 +25,7 @@ fi
 cleanup() {
     echo "Cleaning up containers with label $LABEL_NAME=$PROFILE..."
     docker ps -aq --filter "label=$LABEL_NAME=$PROFILE" | xargs -r docker rm -f 2>/dev/null || true
+    [ -n "${OVERRIDE_CONFIG:-}" ] && [ -f "$OVERRIDE_CONFIG" ] && rm -f "$OVERRIDE_CONFIG"
 }
 trap cleanup EXIT
 
@@ -33,13 +34,20 @@ echo "Testing profile: $PROFILE"
 echo "=========================================="
 echo ""
 
-# Create credential directories if they don't exist (required for bind mounts)
-mkdir -p ~/.claude ~/.config/opencode
+# Override config removes credential mounts that fail in Docker-in-Docker CI
+# where host paths don't exist inside the DinD service container
+OVERRIDE_CONFIG=$(mktemp)
+cat > "$OVERRIDE_CONFIG" << 'OVERRIDE'
+{
+  "mounts": []
+}
+OVERRIDE
 
 echo "[1/4] Building devcontainer..."
 devcontainer up \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
+    --override-config "$OVERRIDE_CONFIG" \
     --id-label "$LABEL_NAME=$PROFILE" \
     --remove-existing-container
 
@@ -48,6 +56,7 @@ echo "[2/4] Testing tool availability..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
+    --override-config "$OVERRIDE_CONFIG" \
     --id-label "$LABEL_NAME=$PROFILE" \
     bash -c '
         set -e
@@ -71,6 +80,7 @@ echo "[3/4] Testing project dependencies..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
+    --override-config "$OVERRIDE_CONFIG" \
     --id-label "$LABEL_NAME=$PROFILE" \
     bash -c '
         set -e
@@ -88,6 +98,7 @@ if [ "$PROFILE" = "claude-code" ]; then
     devcontainer exec \
         --workspace-folder "$PROJECT_ROOT" \
         --config "$PROFILE_DIR/devcontainer.json" \
+        --override-config "$OVERRIDE_CONFIG" \
         --id-label "$LABEL_NAME=$PROFILE" \
         bash -c '
             set -e
@@ -113,6 +124,7 @@ else
     devcontainer exec \
         --workspace-folder "$PROJECT_ROOT" \
         --config "$PROFILE_DIR/devcontainer.json" \
+        --override-config "$OVERRIDE_CONFIG" \
         --id-label "$LABEL_NAME=$PROFILE" \
         bash -c '
             set -e
