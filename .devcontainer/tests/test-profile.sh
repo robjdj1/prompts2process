@@ -33,6 +33,9 @@ echo "Testing profile: $PROFILE"
 echo "=========================================="
 echo ""
 
+# Create credential directories if they don't exist (required for bind mounts)
+mkdir -p ~/.claude ~/.config/opencode
+
 echo "[1/4] Building devcontainer..."
 devcontainer up \
     --workspace-folder "$PROJECT_ROOT" \
