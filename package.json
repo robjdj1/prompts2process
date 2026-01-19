@@ -1,0 +1,11 @@
+{
+  "name": "prompts2process",
+  "private": true,
+  "devDependencies": {
+    "@devcontainers/cli": "^0.75.0"
+  },
+  "scripts": {
+    "test:devcontainers": "bash .devcontainer/tests/run-all-tests.sh",
+    "test:devcontainer": "bash .devcontainer/tests/test-profile.sh"
+  }
+}

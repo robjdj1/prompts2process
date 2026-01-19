@@ -1,0 +1,45 @@
+# Standard devcontainer for AI coding agents
+# Provides Node.js, Python/uv, and common development tools
+
+FROM mcr.microsoft.com/devcontainers/base:bookworm
+
+ARG INSTALL_CLAUDE_CODE=false
+ARG INSTALL_OPENCODE=false
+
+# Install Node.js 22
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g npm@latest
+
+# Install uv for Python management
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
+    && mv /root/.local/bin/uv /usr/local/bin/uv \
+    && mv /root/.local/bin/uvx /usr/local/bin/uvx
+
+# Install common development tools
+RUN apt-get update && apt-get install -y \
+    fzf \
+    jq \
+    ripgrep \
+    fd-find \
+    tree \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Claude Code CLI if requested
+RUN if [ "$INSTALL_CLAUDE_CODE" = "true" ]; then \
+    npm install -g @anthropic-ai/claude-code; \
+    fi
+
+# Install OpenCode if requested
+RUN if [ "$INSTALL_OPENCODE" = "true" ]; then \
+    curl -fsSL https://opencode.ai/install | bash \
+    && mv /root/.opencode/bin/opencode /usr/local/bin/opencode; \
+    fi
+
+# Set up Python 3.12 as default via uv
+RUN uv python install 3.12
+
+USER vscode
+
+# Ensure uv is available for vscode user
+ENV PATH="/home/vscode/.local/bin:$PATH"

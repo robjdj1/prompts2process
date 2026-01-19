@@ -1,0 +1,30 @@
+{
+  "name": "Claude Code (Secure)",
+  "build": {
+    "dockerfile": "../Dockerfile.secure",
+    "context": "..",
+    "args": {
+      "INSTALL_CLAUDE_CODE": "true"
+    }
+  },
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind"
+  ],
+  "capAdd": ["NET_ADMIN", "NET_RAW"],
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+  "postCreateCommand": "bash .devcontainer/claude-code/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      },
+      "extensions": [
+        "github.copilot",
+        "ms-python.python"
+      ]
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  }
+}
