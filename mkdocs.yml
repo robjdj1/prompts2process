@@ -95,6 +95,10 @@ nav:
           - concepts/worktrees/index.md
           - Workflows: concepts/worktrees/workflows.md
           - Lifecycle: concepts/worktrees/lifecycle.md
+      - Sandboxing:
+          - concepts/sandboxing/index.md
+          - Devcontainers: concepts/sandboxing/devcontainers.md
+          - Containers: concepts/sandboxing/containers.md
       - Agent Runtimes:
           - concepts/runtimes/index.md
           - Claude Code: concepts/runtimes/claude-code.md

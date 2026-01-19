@@ -13,4 +13,4 @@ Deep dives into the core concepts of agentic development environments.
 - Testing Strategies - *Coming soon*
 - Memory and Continual Learning - *Coming soon*
 - [Git Worktree Workflows](worktrees/index.md) - Workspace isolation patterns for parallel agent development
-- Sandboxing Techniques - *Coming soon*
+- [Sandboxing Techniques](sandboxing/index.md) - Isolation strategies for autonomous agent execution
