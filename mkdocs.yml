@@ -83,6 +83,20 @@ nav:
           - Bash: concepts/tools/bash.md
           - Grep: concepts/tools/grep.md
           - Glob: concepts/tools/glob.md
+      - Validation Tools:
+          - concepts/validation/index.md
+          - Python:
+              - concepts/validation/python/index.md
+              - Astral: concepts/validation/python/astral.md
+          - JavaScript:
+              - concepts/validation/javascript/index.md
+              - Biome: concepts/validation/javascript/biome.md
+              - Knip: concepts/validation/javascript/knip.md
+              - tsc: concepts/validation/javascript/tsc.md
+          - Web:
+              - concepts/validation/web/index.md
+              - Playwright: concepts/validation/web/playwright.md
+              - Chrome DevTools: concepts/validation/web/devtools.md
       - MCP:
           - concepts/mcp/index.md
           - Security: concepts/mcp/security.md

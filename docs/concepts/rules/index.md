@@ -51,7 +51,7 @@ Before adding something to your rules file, ask: is advisory text the right mech
 | Agent to follow a multi-step workflow | **[Skill](../skills/index.md)** | Workflows need progressive disclosure, not always-loaded text |
 | Agent to always run tests after edits | **[Hook](../hooks/index.md)**   | Mechanical enforcement beats advisory text                    |
 | Agent to never use certain patterns   | **[Hook](../hooks/index.md)**   | If it must be blocked, block it deterministically             |
-| Consistent code style                 | **Linter/Formatter**            | Tools like Biome, Ruff enforce without tokens                 |
+| Consistent code style                 | **[Linter/Formatter](../validation/index.md)** | Tools like Biome, Ruff enforce without tokens      |
 
 Rules files are for **context the model cannot infer from your codebase or tooling**. If you can enforce the behavior with a linter or hook, do that instead.
 
@@ -171,7 +171,7 @@ Does your rules file include step-by-step workflows? ("When adding a component, 
 
 **"DON'T mock the database"** - if you're writing this, you've already lost. Advisory text gets ignored when inconvenient. Use a [hook](../hooks/index.md) to grep for mock patterns and block the commit.
 
-Style rules like "use single quotes" waste tokens. Your linter already handles this. Set up Biome or Ruff and delete the rule.
+Style rules like "use single quotes" waste tokens. Your linter already handles this. Set up [Biome or Ruff](../validation/index.md) and delete the rule.
 
 Persona instructions ("You are a world-class architect...") do nothing measurable except burn tokens. Cut them.
 
