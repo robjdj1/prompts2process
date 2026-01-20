@@ -117,6 +117,12 @@ nav:
           - concepts/sandboxing/index.md
           - Devcontainers: concepts/sandboxing/devcontainers.md
           - Containers: concepts/sandboxing/containers.md
+      - Memory:
+          - concepts/memory/index.md
+          - Memory Types: concepts/memory/types.md
+          - File-Based Memory: concepts/memory/file-memory.md
+          - Skills and Specs: concepts/memory/skills-and-specs.md
+          - Advanced Approaches: concepts/memory/advanced.md
       - Agent Runtimes:
           - concepts/runtimes/index.md
           - Claude Code: concepts/runtimes/claude-code.md

@@ -14,6 +14,6 @@ Deep dives into the core concepts of agentic development environments.
 - [Monitoring](monitoring/index.md) - LLM observability with OpenTelemetry, GenAI conventions, and Arize Phoenix
 - [Hooks and Lifecycle Events](hooks/index.md) - Mechanical control points for intercepting and steering agent actions
 - Testing Strategies - *Coming soon*
-- Memory and Continual Learning - *Coming soon*
+- [Memory and Continual Learning](memory/index.md) - The 2026 inflection point, file-based memory, and what's coming
 - [Git Worktree Workflows](worktrees/index.md) - Workspace isolation patterns for parallel agent development
 - [Sandboxing Techniques](sandboxing/index.md) - Isolation strategies for autonomous agent execution
