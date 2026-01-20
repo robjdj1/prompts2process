@@ -74,6 +74,7 @@ nav:
           - concepts/skills/index.md
           - Skill Anatomy: concepts/skills/anatomy.md
           - Design Principles: concepts/skills/design-principles.md
+      - Agent Rules: concepts/rules/index.md
       - Agent Tools:
           - concepts/tools/index.md
           - Read: concepts/tools/read.md
