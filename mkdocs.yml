@@ -82,6 +82,9 @@ nav:
           - Bash: concepts/tools/bash.md
           - Grep: concepts/tools/grep.md
           - Glob: concepts/tools/glob.md
+      - MCP:
+          - concepts/mcp/index.md
+          - Security: concepts/mcp/security.md
       - Monitoring:
           - concepts/monitoring/index.md
           - OpenTelemetry: concepts/monitoring/opentelemetry.md

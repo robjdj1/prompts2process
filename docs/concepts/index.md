@@ -8,6 +8,7 @@ Deep dives into the core concepts of agentic development environments.
 - [Subagents](subagents.md) - Child agents with isolated context windows for parallel and specialized tasks
 - [Agent Skills](skills/index.md) - Reusable instruction packages with progressive disclosure for context efficiency
 - [Agent Tools](tools/index.md) - Built-in tools, MCP, and the "Bash is All You Need" philosophy
+- [Model Context Protocol](mcp/index.md) - When to extend agents with MCP, context economics, and security considerations
 - [Monitoring](monitoring/index.md) - LLM observability with OpenTelemetry, GenAI conventions, and Arize Phoenix
 - [Hooks and Lifecycle Events](hooks/index.md) - Mechanical control points for intercepting and steering agent actions
 - Testing Strategies - *Coming soon*
