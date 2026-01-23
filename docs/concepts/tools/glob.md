@@ -20,15 +20,13 @@ Finds files matching a pattern.
 | `[abc]` | Match any character in set |
 | `{a,b}` | Match either option |
 
-## Philosophy
+Use Glob to find files by name or extension:
 
-Glob provides fast file discovery. Use it to find files by name or extension, discover project structure, or locate configuration files.
+- `**/*.ts` - All TypeScript files
+- `src/**/*.test.js` - Test files under src/
+- `**/package.json` - All package.json files
+- `{src,lib}/**/*.ts` - TypeScript in src or lib
 
 Combine with [Grep](grep.md) for targeted searches: Glob finds files by name, Grep searches their contents.
 
 Prefer Glob over `find` or `fd` in Bash for consistent behavior across runtimes.
-
-## Learn More
-
-- [Claude Code CLI Reference](https://code.claude.com/docs/en/cli-reference)
-- [Opencode Tools Documentation](https://opencode.ai/docs/tools/)

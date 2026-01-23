@@ -13,13 +13,6 @@ Retrieves file contents from the filesystem.
 | PDF support | Yes | No |
 | Jupyter support | Yes (.ipynb) | No |
 
-## Philosophy
-
-Read is the foundation for safe file modifications. Both runtimes require reading a file before editing it, ensuring the agent has current contents and can make accurate changes.
+Both runtimes require reading a file before editing it. This catches cases where the file changed since the conversation started.
 
 Prefer Read over `cat`/`head`/`tail` in Bash for better error handling and context management.
-
-## Learn More
-
-- [Claude Code CLI Reference](https://code.claude.com/docs/en/cli-reference)
-- [Opencode Tools Documentation](https://opencode.ai/docs/tools/)

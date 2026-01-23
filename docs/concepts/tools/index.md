@@ -2,13 +2,13 @@
 
 ## What Are Agent Tools?
 
-Agent tools are capabilities that allow AI coding agents to interact with your development environment. They enable agents to read and modify files, execute commands, search codebases, and integrate with external services.
+Agent tools are capabilities that allow AI coding agents to interact with your development environment. They let agents read and modify files, execute commands, search codebases, and integrate with external services.
 
 Tool categories:
 
-- **Built-in tools** - Core file and shell operations provided by the agent runtime
-- **Shell tools** - Standard CLI utilities accessible through bash execution
-- **MCP tools** - External service integrations via Model Context Protocol
+- **Built-in tools**: Read, Write, Edit, Bash, Grep, Glob
+- **Shell tools** through bash (git, npm, docker, curl)
+- **MCP tools** for external services requiring authentication
 
 ## Built-in Tools Comparison
 
@@ -37,16 +37,11 @@ Opencode provides extra built-in tools:
 
 ## Bash-First Philosophy
 
-From [Anthropic's Claude Code Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices):
+From [Anthropic's best practices](https://www.anthropic.com/engineering/claude-code-best-practices): the agent has access to your shell environment. You can build convenience scripts and functions for it like you would for yourself.
 
-> "Claude has access to your shell environment, where you can build up sets of convenience scripts and functions for it just like you would for yourself."
+Bash is the primary tool layer. The agent inherits your shell environment with all your functions and aliases.
 
-Key principles:
-
-- **Bash is the primary tool layer** - Claude inherits your complete shell environment
-- **Document custom tools** - Add bash functions and scripts to `CLAUDE.md` so the agent knows about them
-- **Standard CLI first** - Use `gh`, `git`, `npm`, `docker` etc. over MCP equivalents
-- **Unix philosophy** - Compose small tools rather than building complex integrations
+For reusable workflows, create [skills](../skills/index.md) that agents can invoke via slash commands. Prefer standard CLI tools (gh, git, npm) over MCP equivalents.
 
 ### When to Use Which Tool
 
@@ -75,33 +70,17 @@ function project-lint() {
 }
 ```
 
-Then document them in your `CLAUDE.md`:
-
-```markdown
-## Available Commands
-
-- `project-test` - Run tests with coverage
-- `project-lint` - Lint and auto-fix issues
-```
+For complex workflows, wrap these in [skills](../skills/index.md) so agents can invoke them via `/project-test` or `/project-lint`.
 
 ## MCP: The Extension Point
 
 [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) provides a standardized way for agents to connect to external services.
 
-### What MCP is For
+**When bash's flexibility becomes a liability, MCP adds structure.**
 
-- **External services** - JIRA, Linear, Sentry, PagerDuty
-- **Databases** - PostgreSQL, MySQL, MongoDB
-- **Communication** - Slack, Discord, email
-- **Cloud APIs** - AWS, GCP, Azure services
-- **Authentication-required services** - Anything needing credentials
-
-### What MCP is NOT For
-
-- **File operations** - Use built-in tools
-- **Shell commands** - Use Bash
-- **Git operations** - Use Bash with git CLI
-- **Local development tasks** - Bash handles these natively
+| Use MCP when you need | Use Bash when you want |
+|-----------------------|------------------------|
+| Constrained inputs with schema validation<br>Per-user permissions on the same tool<br>Structured audit logs (allowed/denied)<br>User consent before sensitive actions<br>OAuth token management for remote APIs | Full local flexibility<br>Existing shell scripts<br>Pipes and redirects<br>One-off commands<br>Standard CLI tools (git, npm, docker) |
 
 !!! warning "Context overhead"
     MCP servers add to your context window. Each enabled server consumes tokens describing its available tools. Be selective about which servers you enable.
@@ -177,11 +156,9 @@ flowchart TD
 
 ## Best Practices
 
-- **Start simple** - Bash → built-in tools → MCP (escalate only when needed)
-- **Minimize MCP servers** - Each server adds context overhead
-- **Leverage Unix philosophy** - Compose small tools rather than building complex ones
-- **Document your tools** - Add custom scripts to CLAUDE.md or project docs
-- **Restrict subagent tools** - Give child agents minimal tool access for their task
+Start with Bash. Move to built-in tools when you need better error handling, and MCP only when you need the constraints it provides.
+
+Keep MCP servers to a minimum since each one consumes context tokens. Wrap reusable workflows in [skills](../skills/index.md). Give subagents only the tools they need.
 
 ## Runtime Support
 

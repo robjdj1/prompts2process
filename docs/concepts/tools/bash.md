@@ -12,26 +12,16 @@ Executes shell commands in a persistent session.
 | Background execution | `run_in_background` parameter | Not supported |
 | Working directory | Maintained across calls | Maintained across calls |
 
-## Philosophy
+From [Anthropic's best practices](https://www.anthropic.com/engineering/claude-code-best-practices): the agent has access to your shell environment. You can build convenience scripts and functions for it just like you would for yourself.
 
-From [Anthropic's Claude Code Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices):
+Bash is the primary tool layer. The agent inherits your complete shell environment: custom functions, aliases, and standard CLI tools (git, npm, docker) work natively.
 
-> "Claude has access to your shell environment, where you can build up sets of convenience scripts and functions for it just like you would for yourself."
+Prefer specialized tools for file operations:
 
-Bash is the primary tool layer. The agent inherits your complete shell environment—custom functions, aliases, and all standard CLI tools (git, npm, docker, etc.) work naturally.
-
-However, prefer specialized tools for file operations:
-
-| Task | Use Instead of Bash |
-|------|---------------------|
-| Reading files | [Read](read.md) |
-| Writing files | [Write](write.md) |
-| Editing files | [Edit](edit.md) |
-| Searching code | [Grep](grep.md) |
-| Finding files | [Glob](glob.md) |
-
-## Learn More
-
-- [Claude Code CLI Reference](https://code.claude.com/docs/en/cli-reference)
-- [Opencode Tools Documentation](https://opencode.ai/docs/tools/)
-- [Claude Code Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices)
+| Instead of... | Use |
+|---------------|-----|
+| `cat file.txt` | [Read](read.md) |
+| `echo "..." > file` | [Write](write.md) |
+| `sed -i 's/.../.../'` | [Edit](edit.md) |
+| `grep -r "pattern"` | [Grep](grep.md) |
+| `find . -name "*.ts"` | [Glob](glob.md) |
