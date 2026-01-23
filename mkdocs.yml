@@ -126,6 +126,8 @@ nav:
       - Agent Runtimes:
           - concepts/runtimes/index.md
           - Claude Code: concepts/runtimes/claude-code.md
+          - Cursor: concepts/runtimes/cursor.md
+          - Cline: concepts/runtimes/cline.md
           - Opencode: concepts/runtimes/opencode.md
   - Tutorials:
       - tutorials/index.md

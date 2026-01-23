@@ -4,12 +4,11 @@ Opencode is a 100% open source AI coding agent built for developers who live in 
 
 ## At a Glance
 
-| Attribute | Value |
-|-----------|-------|
-| **Developer** | SST (Serverless Stack) |
-| **License** | MIT |
-| **Model Support** | Claude, OpenAI, Google, Groq, Ollama, local models |
-| **Interface** | TUI, Desktop App |
+| Attribute         | Value                                              |
+|-------------------|----------------------------------------------------|
+| **Developer**     | SST (Serverless Stack)                             |
+| **License**       | MIT                                                |
+| **Interface**     | TUI, Desktop App                                   |
 
 ## Philosophy
 
@@ -21,13 +20,13 @@ Being **fully open source** means you can inspect, modify, and self-host everyth
 
 ## Key Characteristics
 
-**Provider agnostic** — One interface for any LLM. Configure Anthropic for complex tasks, Groq for speed, Ollama for privacy. Provider configuration is just JSON.
+One interface works with any LLM. Configure Anthropic for complex tasks, Groq for speed, vLLM for privacy and so on. Provider configuration is just JSON.
 
-**Built-in LSP** — Language Server Protocol support works out of the box. Go-to-definition, find references, and diagnostics without MCP server setup.
+**Built-in language server support.** Go-to-definition, find references, and diagnostics work out of the box without MCP setup.
 
-**Client/server architecture** — The agent runs as a server, clients connect to it. Run the server on a powerful remote machine, connect from your laptop. Reconnect to sessions after disconnecting.
+The client/server architecture lets you run the agent on a powerful remote machine and connect from your laptop. Reconnect to sessions after disconnecting.
 
-**Custom agents** — Define agents with different tool access and system prompts. A "plan" agent that can only read. A "build" agent with full access. A "reviewer" agent focused on code quality.
+Define custom agents with different tool access: a "plan" agent that can only read, a "build" agent with full access, a "reviewer" focused on code quality.
 
 ## Who It's For
 
@@ -35,13 +34,13 @@ Being **fully open source** means you can inspect, modify, and self-host everyth
 - Teams using multiple AI providers or considering switching
 - Terminal enthusiasts who prefer TUI over GUI
 - Users who want to customize or contribute to the codebase
-- Privacy-conscious developers running local models
+- Privacy-conscious developers or companies running local models
 
 ## Learn More
 
-| Resource | Link |
-|----------|------|
-| Official Website | [opencode.ai](https://opencode.ai) |
-| Documentation | [opencode.ai/docs](https://opencode.ai/docs) |
-| GitHub Repository | [github.com/sst/opencode](https://github.com/sst/opencode) |
-| Provider Setup | [opencode.ai/docs/providers](https://opencode.ai/docs/providers) |
+| Resource          | Link                                                             |
+|-------------------|------------------------------------------------------------------|
+| Official Website  | [opencode.ai](https://opencode.ai)                               |
+| Documentation     | [opencode.ai/docs](https://opencode.ai/docs)                     |
+| GitHub Repository | [github.com/sst/opencode](https://github.com/sst/opencode)       |
+| Provider Setup    | [opencode.ai/docs/providers](https://opencode.ai/docs/providers) |

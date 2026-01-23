@@ -73,7 +73,7 @@ Research how error handling works in this codebase
 | Cline | ✗ | — |
 | Copilot | ✗ | — |
 
-See the full [feature comparison](runtimes/index.md#feature-comparison) for more details.
+See the [feature support table](runtimes/index.md#feature-support) for more details.
 
 ## Best Practices
 
