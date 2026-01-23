@@ -15,13 +15,13 @@ description: Brief description of what this skill does and when to use it
 
 This layer has unique characteristics:
 
-**Always loaded**: Metadata for all skills loads at system startup, regardless of whether the skill will be used.
+Metadata for all skills loads at system startup, regardless of whether the skill will be used.
 
-**Discovery mechanism**: The agent scans descriptions to determine relevance. A well-written description acts as a query interface - the agent matches user intent against skill descriptions.
+The agent scans descriptions to determine relevance. A well-written description acts as a query interface, matching user intent against skill descriptions.
 
-**Minimal footprint**: At roughly 100 tokens per skill, metadata scales efficiently. A system with 50 skills adds only ~5KB to the base context.
+At roughly 100 tokens per skill, metadata scales efficiently. A system with 50 skills only adds ~5000 tokens to the base context. 
 
-**Third-person voice**: Descriptions must be written in third person because they're injected into the system prompt as-is. "Manages git worktrees for isolated development" works; "I help you manage worktrees" does not.
+Descriptions must be written in third person because they're injected into the system prompt as-is. "Manages git worktrees for isolated development" works; "I help you manage worktrees" does not.
 
 The description serves two audiences simultaneously: the agent deciding whether to load the skill, and potentially humans browsing available capabilities.
 
@@ -34,25 +34,21 @@ skill-name/
 └── SKILL.md    ← Metadata + main instructions
 ```
 
-This layer loads when the agent determines the skill is relevant. It should be:
+This layer loads when the agent determines the skill is relevant.
 
-**Self-contained for common cases**: 80% of tasks should complete using only SKILL.md. Supporting files handle the remaining 20%.
-
-**Structured for scanning**: Agents read quickly. Clear headings, summary tables, and explicit sections help the agent locate relevant information without reading everything.
-
-**Bounded in size**: A practical limit of 500 lines keeps the layer manageable. Beyond this, content should move to supporting files.
+The main instructions should be self-contained enough that 80% of tasks complete using only SKILL.md, with supporting files handling the remaining 20%. Structure matters for scanning - agents read quickly, so clear headings, summary tables, and explicit sections help locate relevant information without reading everything. Keep files bounded to roughly 500 lines; beyond that, content should move to supporting files.
 
 Typical SKILL.md organization:
 
-| Section | Purpose |
-|---------|---------|
-| Overview | What this skill does, when to use it |
-| Quick reference | Summary table or checklist |
-| Main workflow | Step-by-step for the primary use case |
-| Variations | Alternative approaches or options |
-| Common issues | Troubleshooting frequent problems |
+| Section         | Purpose                               |
+|-----------------|---------------------------------------|
+| Overview        | What this skill does, when to use it  |
+| Quick reference | Summary table or checklist            |
+| Main workflow   | Step-by-step for the primary use case |
+| Variations      | Alternative approaches or options     |
+| Common issues   | Troubleshooting frequent problems     |
 
-The structure prioritizes answering "what do I do?" over comprehensive documentation. Reference material belongs in Layer 3.
+The structure prioritizes answering "what do I do?" over exhaustive reference material. Detailed specs belong in Layer 3.
 
 ## Layer 3: Supporting Resources
 
@@ -75,35 +71,21 @@ skill-name/
 
 This layer has special properties:
 
-**Loaded on reference**: The agent reads these files only when SKILL.md mentions them or when the task explicitly requires them.
+The agent reads these files only when SKILL.md mentions them or when the task explicitly requires them.
 
-**Effectively unlimited**: Since files live on the filesystem, there's no practical limit to supporting documentation depth.
+Since files live on the filesystem, there's no practical limit to supporting documentation depth.
 
-**Scripts as tools**: Executable scripts are particularly efficient - the agent runs them and receives only the output. A 1000-line Python script might produce 10 lines of output, keeping context lean.
+Executable scripts are particularly efficient. The agent runs them and receives only the output. A 1000-line Python script might produce 10 lines of output, keeping context lean.
 
 ### File Types in Layer 3
 
-**Documentation files** (`.md`) provide detailed reference material:
+| Type          | Extensions              | Purpose                     | Examples                                                |
+|---------------|-------------------------|-----------------------------|---------------------------------------------------------|
+| Documentation | `.md`                   | Detailed reference material | API specs, configuration options, integration guides    |
+| Scripts       | `.py`, `.sh`, `.ts/.js` | Executable capabilities     | Validation tools, setup helpers, data transformers      |
+| Templates     | various                 | Reusable starting points    | Configuration files, project scaffolds, common patterns |
 
-- API specifications
-- Configuration options
-- Integration guides
-- Migration procedures
-
-**Scripts** (`.py`, `.sh`) provide executable capabilities:
-
-- Validation tools
-- Setup helpers
-- Data transformers
-- Environment checks
-
-**Templates** provide reusable starting points:
-
-- Configuration files
-- Project scaffolds
-- Common patterns
-
-## The Hierarchy in Practice
+## Example Structure
 
 Consider a skill for managing development environments:
 
@@ -126,21 +108,17 @@ For a simple setup request, the agent loads only SKILL.md. For Docker-specific q
 
 The layered structure creates predictable context usage:
 
-| Scenario | Layers Loaded | Approximate Tokens |
-|----------|---------------|-------------------|
-| Skill not relevant | 1 only | ~100 (metadata) |
-| Standard task | 1 + 2 | ~3,500 |
-| Complex task | 1 + 2 + one L3 file | ~5,500 |
-| Deep specialization | 1 + 2 + multiple L3 | ~8,000+ |
+| Scenario            | Layers Loaded       | Approximate Tokens |
+|---------------------|---------------------|--------------------|
+| Skill not relevant  | 1 only              | ~100 (metadata)    |
+| Standard task       | 1 + 2               | ~3,500             |
+| Complex task        | 1 + 2 + one L3 file | ~5,500             |
+| Deep specialization | 1 + 2 + multiple L3 | ~8,000+            |
 
 The agent's context grows proportionally to task complexity, not to the skill's total documentation size.
 
 ## Relationship Between Layers
 
-Each layer serves a distinct question:
-
-- **Layer 1**: "Should I use this skill?"
-- **Layer 2**: "How do I accomplish this task?"
-- **Layer 3**: "What are the details for this specific aspect?"
+Each layer serves a distinct question. Layer 1 answers "Should I use this skill?" Layer 2 answers "How do I accomplish this task?" Layer 3 answers "What are the details for this specific aspect?"
 
 Information should live at the layer matching its question. Putting detailed configuration options in Layer 2 wastes context on irrelevant information. Putting workflow steps in Layer 3 forces unnecessary file reads for common tasks.

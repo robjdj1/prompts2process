@@ -64,10 +64,10 @@ A 500-line validation script might produce "All checks passed" or a list of spec
 
 This makes scripts ideal for:
 
-- **Validation**: Check conditions, report results
-- **Detection**: Identify environment characteristics
-- **Transformation**: Convert data formats
-- **Setup**: Perform multi-step initialization
+- Validation (check conditions, report results)
+- Detecting environment characteristics
+- Data format transformation
+- Multi-step initialization and setup tasks
 
 ## Self-Contained Main Instructions
 
@@ -77,15 +77,9 @@ This means including:
 
 - The primary workflow for the skill's main purpose
 - Quick reference for frequently needed information
-- Common variations and options
-- Basic troubleshooting
+- Common variations, options, and basic troubleshooting
 
-Supporting files handle:
-
-- Exhaustive configuration reference
-- Edge cases and advanced scenarios
-- Integration with other systems
-- Historical context or rationale
+Supporting files handle exhaustive configuration reference, edge cases, integration with other systems, and historical context.
 
 ## Explicit Resource References
 
@@ -129,11 +123,7 @@ Skills can reference other skills, creating composable capabilities:
 This skill builds on [git-worktrees](../git-worktrees/SKILL.md) for branch isolation.
 ```
 
-Composition allows:
-
-- **Layered complexity**: Basic skills support advanced skills
-- **Shared foundations**: Common patterns defined once
-- **Clear dependencies**: Explicit relationships between capabilities
+Composition allows basic skills to support advanced ones, common patterns to be defined once, and dependencies between capabilities to be explicit.
 
 The agent loads composed skills based on the same progressive disclosure rules - only when the current skill's instructions indicate they're needed.
 
@@ -151,14 +141,12 @@ Clear boundaries let descriptions be specific, improving discovery accuracy. Ove
 
 ## Failure Modes to Avoid
 
-**Context explosion**: Loading too much content upfront, leaving insufficient space for the actual task.
+Context explosion happens when too much content loads upfront, leaving insufficient space for the actual task.
 
-**Navigation overhead**: Deep file hierarchies that require multiple reads to locate information.
+Deep file hierarchies create navigation overhead, requiring multiple reads to locate information.
 
-**Implicit knowledge**: Assuming the agent knows things not stated in loaded content.
+Implicit knowledge is another pitfall: assuming the agent knows things not stated in loaded content.
 
-**Monolithic instructions**: Single files trying to cover every scenario, forcing full reads for simple tasks.
+Monolithic instructions force full file reads for simple tasks by trying to cover every scenario in one place. Similarly, vague descriptions in metadata prevent the agent from determining relevance.
 
-**Vague descriptions**: Metadata that doesn't help the agent determine relevance.
-
-These anti-patterns share a common thread: they work against the progressive disclosure model by front-loading information or obscuring what's available.
+These anti-patterns share a common thread: they work against progressive disclosure by front-loading information or obscuring what's available.
