@@ -28,5 +28,3 @@ Use Glob to find files by name or extension:
 - `{src,lib}/**/*.ts` - TypeScript in src or lib
 
 Combine with [Grep](grep.md) for targeted searches: Glob finds files by name, Grep searches their contents.
-
-Prefer Glob over `find` or `fd` in Bash for consistent behavior across runtimes.

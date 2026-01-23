@@ -1,14 +1,12 @@
 # Agent Tools
 
-## What Are Agent Tools?
-
-Agent tools are capabilities that allow AI coding agents to interact with your development environment. They let agents read and modify files, execute commands, search codebases, and integrate with external services.
+Agent tools let AI coding agents interact with your development environment: reading files, running commands, searching code, and connecting to external services.
 
 Tool categories:
 
 - **Built-in tools**: Read, Write, Edit, Bash, Grep, Glob
 - **Shell tools** through bash (git, npm, docker, curl)
-- **MCP tools** for external services requiring authentication
+- **[MCP tools](mcp.md)** for external services requiring structure or authentication
 
 ## Built-in Tools Comparison
 
@@ -27,13 +25,13 @@ Both Claude Code and Opencode provide similar core tools for file operations and
 
 Opencode provides extra built-in tools:
 
-- `list` - List directory contents
-- `lsp` - Language server integration
-- `patch` - Multi-location edits in one operation
-- `skill` - Execute registered skills
-- `todoread` / `todowrite` - Task tracking
-- `webfetch` - Retrieve web content
-- `question` - Ask user for clarification
+- `list` - directory contents
+- `lsp` - language server integration (hover, go-to-definition)
+- `patch` - edit multiple locations at once
+- `skill` - run registered skills
+- `todoread` / `todowrite` - task tracking
+- `webfetch` - fetch URLs
+- `question` - prompt the user
 
 ## Bash-First Philosophy
 
@@ -53,7 +51,7 @@ For reusable workflows, create [skills](../skills/index.md) that agents can invo
 | Create files | [`Write`](write.md) | Transactional safety, prevents partial failures |
 | Modify files | [`Edit`](edit.md) | Atomic changes with precise targeting |
 | Complex search | [`Grep`](grep.md) + [`Glob`](glob.md) | Purpose-built for pattern matching |
-| External APIs | MCP | Only when auth/state needed |
+| External APIs | [MCP](mcp.md) | Only when auth/state needed |
 
 ### Custom Bash Tools
 
@@ -72,73 +70,6 @@ function project-lint() {
 
 For complex workflows, wrap these in [skills](../skills/index.md) so agents can invoke them via `/project-test` or `/project-lint`.
 
-## MCP: The Extension Point
-
-[Model Context Protocol](https://modelcontextprotocol.io/) (MCP) provides a standardized way for agents to connect to external services.
-
-**When bash's flexibility becomes a liability, MCP adds structure.**
-
-| Use MCP when you need | Use Bash when you want |
-|-----------------------|------------------------|
-| Constrained inputs with schema validation<br>Per-user permissions on the same tool<br>Structured audit logs (allowed/denied)<br>User consent before sensitive actions<br>OAuth token management for remote APIs | Full local flexibility<br>Existing shell scripts<br>Pipes and redirects<br>One-off commands<br>Standard CLI tools (git, npm, docker) |
-
-!!! warning "Context overhead"
-    MCP servers add to your context window. Each enabled server consumes tokens describing its available tools. Be selective about which servers you enable.
-
-### MCP Decision Tree
-
-```mermaid
-flowchart TD
-    A[Need to perform a task] --> B{Can Bash do it?}
-    B -->|Yes| C[Use Bash]
-    B -->|No| D{Is it file I/O?}
-    D -->|Yes| E[Use Read/Write/Edit]
-    D -->|No| F{Requires external auth?}
-    F -->|No| G[Probably use Bash]
-    F -->|Yes| H[Consider MCP]
-    H --> I{Does MCP server exist?}
-    I -->|Yes| J[Use MCP]
-    I -->|No| K[Use Bash + API directly]
-```
-
-### Configuration Examples
-
-=== "Claude Code"
-
-    ```json
-    // ~/.claude.json
-    {
-      "mcpServers": {
-        "postgres": {
-          "command": "npx",
-          "args": ["-y", "@modelcontextprotocol/server-postgres"],
-          "env": {
-            "DATABASE_URL": "postgresql://localhost/mydb"
-          }
-        }
-      }
-    }
-    ```
-
-=== "Opencode"
-
-    ```json
-    // opencode.json
-    {
-      "mcp": {
-        "servers": {
-          "postgres": {
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-postgres"],
-            "env": {
-              "DATABASE_URL": "postgresql://localhost/mydb"
-            }
-          }
-        }
-      }
-    }
-    ```
-
 ## Tool Selection Guide
 
 | Task Type | First Choice | Fallback |
@@ -150,13 +81,13 @@ flowchart TD
 | Edit file | [`Edit`](edit.md) | [`Write`](write.md) (full replacement) |
 | Create file | [`Write`](write.md) | [`Bash`](bash.md) with cat/echo |
 | Git commit | [`Bash`](bash.md) | — |
-| API calls (no auth) | [`Bash`](bash.md) with curl | MCP |
-| Database queries | MCP | [`Bash`](bash.md) with psql/mysql |
-| JIRA/Linear tickets | MCP | — |
+| API calls (no auth) | [`Bash`](bash.md) with curl | [MCP](mcp.md) |
+| Database queries | [MCP](mcp.md) | [`Bash`](bash.md) with psql/mysql |
+| JIRA/Linear tickets | [MCP](mcp.md) | — |
 
 ## Best Practices
 
-Start with Bash. Move to built-in tools when you need better error handling, and MCP only when you need the constraints it provides.
+Start with Bash. Move to built-in tools when you need better error handling, and [MCP](mcp.md) only when you need the constraints it provides.
 
 Keep MCP servers to a minimum since each one consumes context tokens. Wrap reusable workflows in [skills](../skills/index.md). Give subagents only the tools they need.
 
@@ -172,8 +103,6 @@ Keep MCP servers to a minimum since each one consumes context tokens. Wrap reusa
 
 ## Learn More
 
-- [Claude Code MCP Docs](https://code.claude.com/docs/en/mcp)
-- [Opencode MCP Docs](https://opencode.ai/docs/mcp/)
-- [MCP Specification](https://modelcontextprotocol.io/docs/concepts/architecture)
-- [Awesome MCP Servers](https://github.com/punkpeye/awesome-mcp-servers)
 - [Claude Code Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices)
+- [Claude Code CLI Reference](https://code.claude.com/docs/en/cli-reference)
+- [Opencode Tools Documentation](https://opencode.ai/docs/tools/)

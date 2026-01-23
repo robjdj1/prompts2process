@@ -15,5 +15,3 @@ Creates new files or completely replaces existing file contents.
 Write is atomic. If something fails mid-write, you won't get a half-written file.
 
 Use Write for new files and complete replacements; use [Edit](edit.md) for targeted modifications.
-
-Prefer Write over Bash with echo/cat redirects for better error handling.

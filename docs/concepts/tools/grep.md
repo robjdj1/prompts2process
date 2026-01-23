@@ -13,8 +13,6 @@ Searches file contents using regular expressions. Built on [ripgrep](https://git
 | Context lines | `-A`, `-B`, `-C` parameters | Supported |
 | File filtering | `glob` or `type` parameters | `include` parameter |
 
-Use Grep to find function definitions, locate error messages, or trace how an API is called.
+Use Grep to find where a function is defined or called, locate error messages, or trace imports across modules.
 
 Combine with [Glob](glob.md) for targeted searches: find files by name first, then search within them.
-
-Prefer Grep over `grep` or `rg` in Bash for consistent behavior across runtimes.
