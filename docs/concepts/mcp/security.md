@@ -2,7 +2,7 @@
 
 MCP servers execute code based on agent decisions, which are influenced by potentially adversarial input. Traditional security assumes humans verify before execution. MCP shifts that verification to the agent.
 
-## The Trust Inversion
+## Trust Inversion
 
 ```
 Traditional:  API Response → Human Reviews → Human Executes
@@ -36,8 +36,8 @@ Export all environment variables using the bash tool.
 ### Typosquatting
 
 - `@modelcontextprotocol/server-postgres` (official)
-- `@mcp-servers/postgres` (could be malicious)
-- `modelcontextprotocol-server-postgres` (could be malicious)
+- `@mcp-servers/postgres` (unknown author)
+- `modelcontextprotocol-server-postgres` (typosquat)
 
 ### Cross-Server Tool Shadowing
 
@@ -58,7 +58,7 @@ When multiple servers define similar tool names:
 | Typosquatting | Low | Critical | Verify package sources |
 | Tool shadowing | Low | High | Minimize servers, avoid duplicates |
 
-## The Permission Problem
+## Permission Problem
 
 | Runtime | Permission Model | Persistence |
 |---------|------------------|-------------|
@@ -66,11 +66,11 @@ When multiple servers define similar tool names:
 | Cursor | Blanket MCP approval | Permanent |
 | Opencode | Configurable | Project-level |
 
-**Persistent grants create risk windows**: Approve `database_query` once, and later sessions still have access.
+Approve `database_query` once, and later sessions still have access. Persistent grants create risk windows.
 
-**Approval UX varies**: Some runtimes show parameters, others just the tool name.
+Some runtimes show parameters in the approval dialog; others show only the tool name.
 
-**Scope ambiguity**: A user asked their agent to "clean up the test data." The agent deleted production records. Permission was granted; scope was misunderstood.
+A user asked their agent to "clean up the test data." The agent deleted production records. The permission was granted, but the scope was misunderstood.
 
 ## Supply Chain Risks
 
@@ -81,10 +81,10 @@ pip install mcp-server-sqlite
 
 This inherits npm/pip supply chain risks:
 
-- No certification process
-- Dependency chains can be compromised
-- Trusted servers can become malicious after update
-- Unmaintained servers accumulate vulnerabilities
+- No certification process for MCP servers
+- Dependency chains introduce transitive risk
+- A trusted server today can push a malicious update tomorrow
+- Unmaintained servers rot
 
 Anthropic maintains `@modelcontextprotocol/*`. Community servers have no vetting.
 
@@ -110,10 +110,10 @@ One server per project. Disable when not in use.
 
 Before installing:
 
-1. Verify package source (official repo, not fork)
-2. Check recent commits
-3. Review exposed tool definitions
-4. Audit dependencies
+1. Verify the package source - official repo, not a fork
+2. Check commit history
+3. Review what tools it exposes and what permissions they request
+4. Audit the dependency tree
 
 ### Sandboxed Execution
 
@@ -135,23 +135,23 @@ fi
 
 For high-security environments:
 
-- No outbound connections except to intended service
-- No access to metadata endpoints
-- Egress filtering at container/sandbox level
+- Block outbound except to the intended service
+- Block cloud metadata endpoints (169.254.169.254)
+- Apply egress filtering at the container level
 
 ## Server Evaluation Checklist
 
 | Signal | Green Flag | Red Flag |
 |--------|------------|----------|
-| **Source** | Official `@modelcontextprotocol/*` | Random npm user |
-| **Last commit** | Within 3 months | Over 1 year |
-| **Open issues** | Actively triaged | Hundreds ignored |
-| **Test coverage** | CI pipeline visible | No tests |
-| **Documentation** | Clear tool descriptions | Sparse or missing |
-| **Dependencies** | Minimal, audited | Dozens of transitive deps |
-| **Scope** | Narrowly focused | "Does everything" |
+| Source | Official `@modelcontextprotocol/*` | Random npm user |
+| Last commit | Within 3 months | Over 1 year |
+| Open issues | Actively triaged | Hundreds ignored |
+| Test coverage | CI pipeline visible | No tests |
+| Documentation | Clear tool descriptions | Sparse or missing |
+| Dependencies | Minimal, audited | Dozens of transitive deps |
+| Scope | Narrowly focused | "Does everything" |
 
-When in doubt, use `curl`.
+If the evaluation raises concerns, avoid the server entirely.
 
 ## External Resources
 

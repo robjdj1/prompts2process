@@ -1,10 +1,10 @@
 # Model Context Protocol
 
-MCP provides a standardized way for AI agents to connect to external services. Every MCP server costs context tokens, expands the security surface, and adds operational complexity. The question isn't "can MCP do this?" but "is MCP the right tool for this?"
+MCP provides a standardized way for AI agents to connect to external services. Every MCP server costs context tokens, expands the security surface, and adds operational complexity. Before adding an MCP server, ask: is this the right tool, or would a CLI work?
 
-> "Bash is all you need" - Many tasks that seem to require MCP servers are better solved with existing CLI tools.
+Many tasks that seem to require MCP servers are better solved with existing CLI tools.
 
-## What MCP Actually Is
+## What MCP Is
 
 MCP is a JSON-RPC protocol connecting AI applications to external systems:
 
@@ -30,35 +30,35 @@ Each server exposes three capability types:
 
 | Capability    | Purpose               | Example                               |
 |---------------|-----------------------|---------------------------------------|
-| **Tools**     | Executable functions  | `query_database`, `send_message`      |
-| **Resources** | Data endpoints        | Database schemas, configuration files |
-| **Prompts**   | Template instructions | Query patterns, message formats       |
+| **Tools**     | Functions the agent can call | `query_database`, `send_message`      |
+| Resources     | Read-only data the agent can access        | Database schemas, config files |
+| **Prompts**   | Reusable instruction templates | Query patterns, message formats       |
 
 ## Context Economics
 
 Every enabled MCP server costs tokens:
 
-**Be selective**: If a MCP server has 15 tools and you only need one or two, you're wasting tokens.
+If an MCP server has 15 tools and you need two, you're wasting tokens. Be selective.
 
-**Project-level over global**: A web project needs different servers than a data pipeline. Global configuration bleeds irrelevant tools into every context.
+A web project needs different servers than a data pipeline. Configure per-project, not globally.
 
-**Progressive discovery**: Load tool definitions on-demand rather than upfront.
+Load tool definitions on-demand. Example: Cursor's `@tool` syntax fetches definitions only when invoked.
 
 ## Decision Framework
 
 ### Use MCP When
 
-- **Persistent authentication required**: OAuth flows, API keys that shouldn't be in shell history
-- **Complex pagination/state**: Multi-step API interactions where the server tracks state
-- **No CLI equivalent exists**: Some services lack good command-line tools
-- **Frequent repeated use**: The token cost amortizes over many invocations
+- OAuth flows or API keys that shouldn't appear in shell history
+- Multi-step API interactions where the server tracks pagination state
+- Services without good CLI tools (JIRA, Linear)
+- Heavy repeated use where token cost amortizes
 
 ### Avoid MCP When
 
-- **CLI tool exists**: `gh` for GitHub, `aws` for AWS, `gcloud` for GCP
-- **One-off API calls**: `curl` with a bearer token works fine
-- **File operations**: Built-in Read/Write/Edit tools are more efficient
-- **"Just in case"**: Don't enable servers speculatively
+- A CLI already exists: `gh`, `aws`, `gcloud`
+- One-off API calls work fine with `curl`
+- File operations - built-in tools are faster
+- Speculative enablement wastes tokens
 
 ### MCP vs CLI Comparison
 
@@ -75,13 +75,9 @@ See also: [MCP Decision Tree](../tools/index.md#mcp-decision-tree)
 
 ## Effective Patterns
 
-> "If you want the agent to execute a step many times, give it a tool that does it many times."
-
 Don't chain 100 MCP tool calls. Write a script that loops.
 
-> "If the tool simply dumps 10k rows of data into context, it's going to hurt."
-
-Filter at the source. Return 5 relevant rows, not 10,000.
+Filter at the source. Returning 10k rows burns context and degrades responses.
 
 Keep frequently-used tool combinations as [skills](../skills/index.md).
 
