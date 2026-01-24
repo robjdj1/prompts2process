@@ -92,9 +92,9 @@ _archive
 
 # Git worktrees
 .worktrees/
-.worktree-ports
-.worktree-dev.pid
-worktree-status.toml
+# Exclude contents but keep directory tracked
+!.worktrees/
+.worktrees/*
 
 # MkDocs
 site/
