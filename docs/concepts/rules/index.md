@@ -1,23 +1,23 @@
 # Agent Rules
 
-Rules files give AI coding agents project-specific context that persists across sessions. They live in version control and load on every interaction, which is both their power and their problem.
+Rules files give AI coding agents project-specific context that persists across sessions. They live in version control and load on every interaction. This persistence is useful but creates overhead.
 
-## The Instruction Paradox
+## Instruction Paradox
 
 More rules do not mean better compliance. Each instruction consumes tokens from the same finite context window that holds your code, conversation history, and tool results. A 2000-token rules file leaves 2000 fewer tokens for actual work.
 
 Overly detailed rules files create a compliance death spiral:
 
-1. Complex rules consume context, reducing space for reasoning
-2. Agent produces suboptimal output due to constrained context
-3. Developer adds more rules to correct behavior
-4. Even less context remains for actual work
+1. Complex rules consume context, leaving less space for reasoning
+2. The agent's output suffers
+3. Developer adds more rules to fix it, which consumes more context
+4. Repeat
 
 ### Set an Instruction Budget
 
 Frontier models can follow roughly 150-200 instructions before compliance drops off. Smaller models handle fewer. Every instruction in your rules file competes for this limited attention.
 
-A bloated rules file doesn't just waste tokens. It makes the agent worse at following the rules that actually matter. Ten focused rules beat fifty thorough ones.
+A bloated rules file wastes tokens and degrades the agent's ability to follow rules that matter. Ten focused rules beat fifty thorough ones.
 
 Effective rules files are short. They give the agent what it needs to know without crowding out the actual work.
 
@@ -67,7 +67,7 @@ Put things here that have nowhere else to go:
 | **Command syntax**          | `pytest path/to/file.py`                         | How to invoke tools (not when - that's hooks)  |
 | **Non-obvious constraints** | "Never query prod DB directly - use the replica" | Critical context that can't be lint-enforced   |
 
-Ask yourself: if I deleted this line, would the agent break something that no linter or hook could catch? If not, delete the line.
+Delete any line whose removal would not break anything a linter or hook could catch.
 
 ## What to Avoid
 
@@ -75,19 +75,19 @@ Rules files become bloated when they duplicate existing information or try to te
 
 **Skip these:**
 
-- **Obvious conventions**: The model knows standard language idioms
-- **Documentation restated**: If it is in your README or docstrings, don't repeat it
-- **Generic best practices**: "Write clean code" adds nothing
-- **Personality instructions**: "You are a senior engineer who..." wastes tokens
-- **Defensive disclaimers**: "Make sure to test your code" - the model knows
-- **Long prose**: Prefer bullets over paragraphs
+- Obvious conventions (the model knows standard language idioms)
+- Anything in your README or docstrings
+- Generic platitudes like "Write clean code"
+- Persona prompts ("You are a senior engineer...") - these waste tokens
+- Defensive reminders the model already knows
+- Prefer bullets over prose
 
 **Warning signs your rules file needs pruning:**
 
-- More than 1500 tokens
-- Sections the model frequently ignores
-- Rules you added "just in case"
-- Copy-pasted prompt engineering essays
+- Over 1500 tokens
+- Sections the model ignores (if it ignores them, they're not helping)
+- "Just in case" rules
+- Prompt engineering essays copied from elsewhere
 
 ## File Organization
 
@@ -119,7 +119,7 @@ project/
 When modifying C# files, read `docs/csharp-conventions.md` for style guidance.
 ```
 
-The agent loads the file only when relevant, preserving context for other work.
+The agent loads the file only when relevant. This saves context for other work.
 
 ## Effective Patterns
 
@@ -163,7 +163,7 @@ Note: If you want tests to run automatically after edits, that's a [hook](../hoo
 - Legacy auth in `src/auth/legacy/` - do not extend, will be removed Q2
 ```
 
-**Add rules after failures, not before.** When the agent screws up and no linter or hook could have caught it, add a rule. Otherwise, add the linter or hook.
+**Add rules after failures.** When the agent screws up and no linter or hook could have caught it, add a rule. For everything else, add a linter or hook.
 
 ## Anti-Patterns
 
@@ -175,18 +175,18 @@ Style rules like "use single quotes" waste tokens. Your linter already handles t
 
 Persona instructions ("You are a world-class architect...") do nothing measurable except burn tokens. Cut them.
 
-Watch for kitchen-sink syndrome: every coding standard, architecture decision, and team preference crammed into one file. If a human couldn't memorize it, an agent won't follow it either.
+Watch for kitchen-sink syndrome: coding standards, architecture decisions, team preferences - all crammed into one file. If a human couldn't memorize it, an agent won't follow it either.
 
 Don't add rules for hypothetical situations. Wait until the agent makes the same mistake twice. Then ask: is this a rule problem, or should I add a hook/skill/lint rule instead?
 
-Never scaffold your rules file with a generator or template. Those tools optimize for coverage, not restraint. You end up with 50 "best practices" that crowd out the three things that actually matter for your project. Write it by hand. Keep it short.
+Never scaffold your rules file with a generator or template. Those tools prioritize breadth over focus. You end up with 50 "best practices" that crowd out the three things that matter for your project. Write it by hand. Keep it short.
 
 ## Related Topics
 
 - [Agent Skills](../skills/index.md) - For workflows and multi-step processes that need progressive disclosure
 - [Hooks](../hooks/index.md) - For constraints that must be enforced mechanically
 
-Different problems need different tools. A rules file can tell an agent what "tenant" means, but it can't stop the agent from writing to production. That's what hooks are for.
+Different problems need different tools. A rules file tells an agent what "tenant" means. To stop the agent from writing to production, use hooks.
 
 ## External Resources
 
