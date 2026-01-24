@@ -1,0 +1,13 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "agent": {
+        "code-simplifier-reviewer": {
+            "mode": "primary",
+            "tools": {
+                "write": false,
+                "edit": false,
+                "bash": false
+            }
+        }
+    }
+}
