@@ -66,8 +66,6 @@ dmypy.json
 .claude
 .opencode
 
-/AGENTS.md
-/CLAUDE.md
 
 # Local development
 .local/

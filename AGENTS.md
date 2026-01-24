@@ -1,0 +1,1 @@
+- Do not utilize emojis in code, code comments or documentation.
