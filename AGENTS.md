@@ -1,1 +1,2 @@
 - Do not utilize emojis in code, code comments or documentation.
+- Utilize ./.worktrees for worktrees in the current repository. This directory should already exist and is in the .gitignore. 
