@@ -1,15 +1,10 @@
 # Hooks and Lifecycle Events
 
-Hooks provide mechanical enforcement for agent behavior. While system prompts offer advisory guidance that models can interpret flexibly, hooks intercept agent actions at specific points and apply deterministic rules.
+Hooks enforce agent behavior mechanically. System prompts offer advisory guidance that models interpret flexibly. Hooks intercept agent actions at specific points and apply deterministic rules.
 
-## The Enforcement Problem
+## Enforcement
 
-System prompts and instructions are probabilistic. They influence model behavior but cannot guarantee it. A model might:
-
-- Misinterpret ambiguous instructions
-- Overlook specific constraints in a long context
-- Prioritize helpfulness over safety guidelines
-- Fail to apply instructions consistently across sessions
+System prompts and instructions are probabilistic. They influence model behavior but cannot guarantee it. A model might misinterpret instructions, overlook constraints buried in long context, or prioritize being helpful over following safety guidelines.
 
 Hooks address this by moving enforcement from the prompt layer to the execution layer. Instead of telling the model "don't write to /etc", a hook can block any write attempt to that path regardless of what the model decided.
 
@@ -25,7 +20,7 @@ Hooks address this by moving enforcement from the prompt layer to the execution 
 
 Both have their place. Instructions guide reasoning and preferences. Hooks enforce invariants and safety boundaries.
 
-## The Lifecycle Model
+## Lifecycle
 
 Every agent session follows a predictable lifecycle. Actions occur at identifiable moments that can be intercepted:
 
@@ -45,7 +40,7 @@ SessionStart
 SessionEnd
 ```
 
-Each lifecycle event represents a control point where external logic can observe, modify, or block the action.
+Each lifecycle event is a control point where external logic can observe, modify, or block the action.
 
 ## Event Categories
 
@@ -57,7 +52,7 @@ Lifecycle events fall into three categories based on what they control:
 | **Input** | UserPromptSubmit, PermissionRequest | Intercept human-agent communication |
 | **Tool** | PreToolUse, PostToolUse | Control individual agent actions |
 
-Tool events provide the finest granularity. A single user request might trigger dozens of tool calls, each passing through PreToolUse and PostToolUse events.
+Tool events have the finest granularity. A single user request might trigger dozens of tool calls, each passing through PreToolUse and PostToolUse events.
 
 ## Hooks vs Plugins
 

@@ -4,11 +4,9 @@ This page covers common patterns for implementing hooks effectively. These patte
 
 ## Gates vs Observers
 
-The fundamental distinction in hook design is whether a hook can block actions (gate) or only watch them (observer).
+Hooks come in two kinds: gates block actions before they happen, observers watch actions after they complete.
 
-### Gates
-
-Gates intercept before an action occurs and can prevent it. They answer: "Should this action proceed?"
+**Gates** execute on pre-events (PreToolUse, UserPromptSubmit). They must respond quickly because they block the agent. A gate returns an allow/block decision and can explain the block to the model. Use gates for enforcement: blocking writes to protected paths, rejecting dangerous commands, validating arguments.
 
 ```
 User Request → Gate Hook → Allowed? → [Tool Execution]
@@ -16,41 +14,11 @@ User Request → Gate Hook → Allowed? → [Tool Execution]
                           [Blocked]
 ```
 
-**Characteristics:**
-
-- Execute on pre-events (PreToolUse, UserPromptSubmit)
-- Must respond quickly (blocking the agent)
-- Return allow/block decision
-- Can provide feedback to the model explaining the block
-
-**Example uses:**
-
-- Block writes to protected paths
-- Prevent destructive commands
-- Enforce code style requirements before file writes
-- Reject inputs containing sensitive patterns
-
-### Observers
-
-Observers execute after actions complete. They answer: "What happened?"
+**Observers** execute on post-events (PostToolUse, SessionEnd). They cannot change what happened but can run asynchronously. Use observers for logging, metrics, and alerting - recording file modifications, timing command execution, building audit trails.
 
 ```
 User Request → [Tool Execution] → Observer Hook → [Logging/Metrics]
 ```
-
-**Characteristics:**
-
-- Execute on post-events (PostToolUse, SessionEnd)
-- Cannot change what happened
-- Can be async (fire and forget)
-- Used for logging, metrics, alerting
-
-**Example uses:**
-
-- Log all file modifications
-- Record command execution times
-- Alert on error patterns
-- Build audit trails
 
 ## Exit Code Semantics
 
@@ -64,9 +32,9 @@ Hooks communicate decisions through exit codes. The standard convention:
 
 This convention allows graduated responses. A hook might warn about a suspicious pattern while still allowing it, or block definitively when rules are violated.
 
-### Providing Feedback
+### Feedback on Blocks
 
-When blocking, hooks should provide actionable feedback via stdout. This message is typically shown to the model, allowing it to adjust:
+When blocking, hooks should write actionable feedback to stdout. This message is typically shown to the model, allowing it to adjust:
 
 ```
 Exit code: 2
@@ -88,10 +56,7 @@ if command not in ALLOWED_COMMANDS:
     block("Command not in allowlist")
 ```
 
-**Pros:** Maximum security, explicit approval required
-**Cons:** High maintenance, may block legitimate actions
-
-**Best for:** High-security environments, production systems
+Allowlists give maximum security but require maintenance when legitimate commands change. Use in production or high-security environments.
 
 ### Blocklist
 
@@ -104,10 +69,7 @@ if any(pattern in command for pattern in BLOCKED_PATTERNS):
     block("Command matches blocked pattern")
 ```
 
-**Pros:** Permissive by default, lower maintenance
-**Cons:** Must anticipate all dangerous patterns
-
-**Best for:** Development environments, exploratory work
+Blocklists are permissive by default with lower maintenance, but you must anticipate every dangerous pattern. Use during development or exploratory work.
 
 ### Context-Aware
 
@@ -119,14 +81,11 @@ if tool == "write" and path.endswith(".py"):
         warn("Writing Python file without corresponding tests")
 ```
 
-**Pros:** Nuanced enforcement, fewer false positives
-**Cons:** More complex logic, potential for gaps
-
-**Best for:** Enforcing workflows, code quality gates
+Context-aware enforcement gives nuanced decisions with fewer false positives, but the logic is more complex and may have gaps. Use for workflow enforcement or code quality gates.
 
 ## Composition
 
-Multiple hooks can handle the same event. Understanding composition semantics is essential.
+Multiple hooks can handle the same event. Hook ordering matters because of how they compose.
 
 ### Sequential Execution
 
@@ -176,40 +135,9 @@ The gate blocks violations. The observers log everything for audit, regardless o
 
 Hooks should be stateless - each invocation is independent with no memory of previous calls.
 
-**Why stateless:**
+Hooks may run in separate processes, so they can't share memory. Session state belongs in the agent, not hooks. Stateless hooks are easier to test, and parallel execution is safe when no shared state exists.
 
-- Hooks may run in separate processes
-- Session state belongs in the agent, not hooks
-- Stateless hooks are easier to test and reason about
-- Parallel execution is safe
-
-**If you need state:**
-
-- Use external storage (files, databases)
-- Design for concurrent access
-- Accept eventual consistency
-
-**Anti-pattern:**
-
-```python
-# DON'T DO THIS
-file_count = 0  # Global state
-
-def on_file_write():
-    global file_count
-    file_count += 1
-    if file_count > 10:
-        block("Too many files")
-```
-
-**Better approach:**
-
-```python
-def on_file_write():
-    count = count_files_in_session_log()  # Read from stable storage
-    if count > 10:
-        block("Too many files")
-```
+If you need state, use external storage (files, databases), design for concurrent access, and accept eventual consistency. See the State Assumptions anti-pattern below.
 
 ## Performance Considerations
 
@@ -217,10 +145,7 @@ Hooks add latency to every intercepted action. Design accordingly:
 
 ### Keep Hooks Fast
 
-- Avoid network calls in gate hooks when possible
-- Cache expensive computations
-- Use matchers to avoid unnecessary invocations
-- Profile hooks that run frequently
+Avoid network calls in gate hooks - they block the agent. Cache expensive computations. Use matchers to skip irrelevant events. Profile any hook that runs frequently.
 
 ### Async When Possible
 
@@ -250,37 +175,29 @@ Batching trades latency for throughput in observer scenarios.
 
 ## Anti-Patterns
 
-### Over-Blocking
+### Miscalibrated Gates
 
-Blocking too aggressively makes the agent unusable.
-
-**Symptom:** Agent cannot complete legitimate tasks
-**Fix:** Start permissive, add blocks for specific violations
-
-### Silent Failures
-
-Hooks that fail silently cause confusion.
-
-**Symptom:** Actions unexpectedly blocked with no explanation
-**Fix:** Always provide feedback on blocks, log errors verbosely
+Too aggressive and the agent can't complete legitimate tasks. Too silent and users get confused by unexplained blocks. Start permissive and add blocks for specific violations as you discover them. Always explain blocks - if a hook rejects an action, say why.
 
 ### Expensive Gates
 
-Slow hooks on critical paths degrade experience.
-
-**Symptom:** Agent feels sluggish, users disable hooks
-**Fix:** Profile hooks, move expensive logic to observers, use caching
+Slow hooks on critical paths make the agent feel sluggish. Users disable slow hooks. Profile your gate hooks, move expensive logic to observers, and cache where possible.
 
 ### State Assumptions
 
-Assuming hooks remember previous invocations.
+Assuming hooks remember previous invocations causes intermittent failures and race conditions. Hooks run in separate processes and don't share memory:
 
-**Symptom:** Intermittent failures, race conditions
-**Fix:** Design stateless, use external storage when needed
+```python
+# This doesn't work - file_count resets each invocation
+file_count = 0
+
+def on_file_write():
+    global file_count
+    file_count += 1  # Always 1
+```
+
+If you need state, read from external storage and design for concurrent access.
 
 ### Security by Obscurity
 
-Relying on hooks that the model "doesn't know about" for security.
-
-**Symptom:** Determined prompts find ways around restrictions
-**Fix:** Hooks are enforcement, not secrets. Design for adversarial inputs.
+Hooks are enforcement, not secrets. Don't rely on the model "not knowing about" your restrictions - a determined prompt will find the boundaries through trial and error. Design hooks to work even when the model actively tries to bypass them.

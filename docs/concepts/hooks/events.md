@@ -1,10 +1,10 @@
 # Event Model
 
-The event model defines when hooks execute and what information they receive. Understanding this model is essential for designing effective enforcement strategies.
+The event model defines when hooks execute and what information they receive.
 
 ## Event Timing
 
-Events fire in a predictable sequence. This diagram shows the order guarantees:
+Events fire in a fixed sequence. This diagram shows the order guarantees:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -61,39 +61,9 @@ The UserPromptSubmit → [Tool Events]* → Response cycle repeats for each user
 
 Session events bracket the entire agent interaction.
 
-### SessionStart
+**SessionStart** fires once when the agent session begins, before any user input is processed. Use it for logging initialization, environment validation, or setting up session-scoped resources. You get session ID, working directory, and configuration settings.
 
-Fires once when the agent session begins, before any user input is processed.
-
-**Use cases:**
-
-- Initialize logging or telemetry
-- Validate environment requirements
-- Set up session-scoped resources
-- Record session start time for metrics
-
-**Available information:**
-
-- Session ID
-- Working directory
-- Configuration settings
-
-### SessionEnd
-
-Fires when the session terminates, whether normally or due to an error.
-
-**Use cases:**
-
-- Flush logs and telemetry
-- Cleanup temporary resources
-- Compute session-level metrics (duration, token count)
-- Archive session transcripts
-
-**Available information:**
-
-- Session ID
-- Exit reason (normal, error, user abort)
-- Session duration
+**SessionEnd** fires when the session terminates (normally or due to error). Use it to flush logs, cleanup resources, or compute session metrics. You get session ID, exit reason, and duration.
 
 ## Input Events
 
@@ -101,87 +71,35 @@ Input events intercept communication between the user and the agent.
 
 ### UserPromptSubmit
 
-Fires when the user submits input, before the model processes it.
+Fires when the user submits input, before the model processes it. You can inject context into every request, log inputs for audit, block sensitive topics, or modify prompts with additional instructions.
 
-**Use cases:**
-
-- Inject context into every request
-- Log all user inputs
-- Block sensitive topics
-- Modify prompts (add instructions, warnings)
-
-**Available information:**
-
-- Raw user input
-- Session context
-- Previous conversation summary (if available)
-
-**Modification capabilities:**
-
-- Modify the input text
-- Add system context
-- Block the submission entirely
+The hook receives raw user input, session context, and (if available) a previous conversation summary. You can modify the input text, add system context, or block the submission entirely.
 
 ### PermissionRequest
 
-Fires when the agent requests user approval for an action (typically for tools requiring confirmation).
-
-**Use cases:**
-
-- Auto-approve certain safe actions
-- Auto-deny certain dangerous actions
-- Log permission decisions
-
-**Available information:**
-
-- Requested action
-- Tool name
-- Proposed arguments
+Fires when the agent requests user approval (typically for tools requiring confirmation). You can auto-approve safe actions, auto-deny dangerous ones, or log permission decisions. The hook receives the requested action, tool name, and proposed arguments.
 
 ## Tool Events
 
-Tool events provide granular control over individual agent actions. They fire for every tool invocation.
+Tool events give you granular control over individual agent actions. They fire for every tool invocation.
 
 ### PreToolUse
 
-Fires before a tool executes, providing an opportunity to inspect and control the action.
+Fires before a tool executes. This is where most enforcement logic lives.
 
-**Use cases:**
-
-- Enforce path-based restrictions
-- Block dangerous commands
-- Validate arguments
-- Log intended actions for audit
-
-**Available information:**
-
-- Tool name (bash, read, write, edit, etc.)
-- Tool arguments (command, file path, content)
-- Session context
-
-**Control capabilities:**
+The hook receives tool name (`bash`, `read`, `write`, `edit`, etc.), tool arguments (command, file path, content), and session context. Based on this, you can:
 
 - Allow the tool to proceed
-- Block the tool with a message
+- Block the tool with a feedback message
 - Modify arguments (in some implementations)
+
+Common enforcement patterns: block writes to protected paths, reject dangerous commands like `rm -rf`, validate arguments before execution, log all actions for audit.
 
 ### PostToolUse
 
-Fires after a tool completes, allowing observation of results.
+Fires after a tool completes. This is an observer event - you can log outputs, detect error patterns, collect metrics (file sizes, execution duration), or alert on specific output patterns. You cannot change what happened.
 
-**Use cases:**
-
-- Log tool outputs
-- Detect error patterns
-- Collect metrics (file sizes, command durations)
-- Alert on specific output patterns
-
-**Available information:**
-
-- Tool name and arguments
-- Exit status
-- Output (stdout, stderr, or file content)
-- Execution duration
+The hook receives tool name, arguments, exit status, output (stdout/stderr or file content), and execution duration.
 
 ## Matchers
 
@@ -203,17 +121,6 @@ Matchers reduce overhead by avoiding hook invocation for irrelevant events. They
 | Path glob patterns | Restrict to certain directories or file types |
 | Command substring | Catch dangerous command patterns |
 | Tool category | Treat all file tools similarly |
-
-## Event Information Summary
-
-| Event | Timing | Can Block | Can Modify |
-|-------|--------|-----------|------------|
-| SessionStart | Session begins | No | Configuration only |
-| SessionEnd | Session terminates | No | No |
-| UserPromptSubmit | Before model sees input | Yes | Yes |
-| PermissionRequest | User approval requested | Yes | Yes (auto-approve/deny) |
-| PreToolUse | Before tool executes | Yes | Yes (arguments) |
-| PostToolUse | After tool completes | No | No |
 
 Pre-events (UserPromptSubmit, PreToolUse) are gates - they can stop actions. Post-events are observers - they can only watch and record.
 
