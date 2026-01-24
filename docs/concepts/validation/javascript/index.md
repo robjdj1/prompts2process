@@ -2,7 +2,7 @@
 
 JavaScript and TypeScript projects face similar validation bottlenecks: ESLint runs for seconds, Prettier adds more time, and tsc on large codebases can take 30+ seconds. Agents that validate after every edit spend more time waiting than working.
 
-## The Speed Problem
+## Tool Execution Cost
 
 | Tool | Traditional | Time |
 |------|-------------|------|

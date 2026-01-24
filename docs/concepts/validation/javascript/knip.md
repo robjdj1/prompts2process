@@ -4,13 +4,7 @@ Knip finds unused files, dependencies, and exports in JavaScript and TypeScript 
 
 ## What Knip Finds
 
-Knip scans your codebase starting from entry points and reports:
-
-- **Unused files** - Source files never imported anywhere
-- **Unused dependencies** - Packages in `package.json` that nothing imports
-- **Unused exports** - Functions, types, and variables exported but never consumed
-- **Unused devDependencies** - Test utilities and build tools no longer referenced
-- **Duplicate exports** - The same thing exported under multiple names
+Knip scans your codebase starting from entry points and reports unused files, dependencies, exports, and devDependencies. It also catches duplicate exports (the same thing under multiple names).
 
 The "unused export" detection works recursively. If function A calls function B, and nothing calls A, both get flagged.
 
@@ -66,13 +60,13 @@ npx knip --reporter json
 npx knip --max-show-issues 10
 ```
 
-## Why Agents Care
+## Dead Code Confusion
 
 Dead code confuses agents. When an agent searches for how to implement something, unused code appears alongside active code. The agent might copy patterns from deprecated utilities or call functions that nothing else uses.
 
 Running Knip before or after agent sessions keeps the codebase clean:
 
-- Before: the agent sees only live code when exploring
+- Before: the agent sees live code when exploring
 - After: catches any dead code the agent introduced
 
 Unlike lint-on-every-edit tools, Knip runs at session boundaries rather than per-file. A typical Knip run takes a few seconds for medium projects.

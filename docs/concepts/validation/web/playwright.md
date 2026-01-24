@@ -4,7 +4,7 @@ Playwright MCP gives agents browser automation through the accessibility tree. T
 
 ## Accessibility Tree
 
-Each tool call returns an accessibility snapshot—a text representation of visible elements with reference IDs for targeting.
+Each tool call returns an accessibility snapshot, a text representation of visible elements with reference IDs for targeting.
 
 ```
 Page loaded: https://example.com

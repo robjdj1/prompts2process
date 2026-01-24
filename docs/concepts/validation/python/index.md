@@ -1,8 +1,8 @@
 # Python Validation
 
-Python's traditional validation stack—pip, Flake8/Pylint, mypy—was designed for human workflows. Each tool runs for seconds, acceptable when you lint once before committing. Agents validate after every edit, turning those seconds into minutes of blocked reasoning per task.
+Python's traditional validation stack (pip, Flake8/Pylint, mypy) was designed for human workflows. Each tool runs for seconds, acceptable when you lint once before committing. Agents validate after every edit, turning those seconds into minutes of blocked reasoning per task.
 
-## The Speed Problem
+## Tool Execution Cost
 
 | Tool | Traditional | Time |
 |------|-------------|------|

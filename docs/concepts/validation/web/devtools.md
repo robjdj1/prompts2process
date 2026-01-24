@@ -38,7 +38,7 @@ An agent investigating a slow page load might observe:
 
 Each finding comes with specific data. The agent reports what the numbers show, not guesses from reading source code.
 
-For silent failures (forms that don't submit, features that break), network inspection reveals what actually happened. A 403 response with "CSRF token missing" tells the agent exactly what to fix.
+For silent failures (forms that don't submit, features that break), network inspection reveals the underlying cause. A 403 response with "CSRF token missing" tells the agent exactly what to fix.
 
 ## Combining with Playwright
 

@@ -2,15 +2,15 @@
 
 Agents work with code, but they often need to verify what that code produces in a browser. An agent edits CSS and needs to confirm the button moved. Or a form submission fails silently, and the only clue is in the network tab. Without browser access, agents guess at runtime behavior based on static analysis alone.
 
-## Why Agents Need Browser Access
+## Browser Access for Verification
 
 After editing a React component, the agent needs to confirm the change renders correctly. JSX describes intent; the rendered page shows reality.
 
-JavaScript errors, failed API calls, and performance bottlenecks only surface at runtime. Stack traces in the browser console pinpoint problems that file searches miss.
+JavaScript errors, failed API calls, and performance bottlenecks surface at runtime. Stack traces in the browser console pinpoint problems that file searches miss.
 
 Network inspection catches authentication failures, CORS issues, and payload mismatches. The code might look correct while the requests fail.
 
-## MCP as the Integration Pattern
+## MCP Integration
 
 Browser interaction happens through MCP servers. The agent runtime connects to an MCP server that controls the browser, exposing tools like `navigate`, `click`, `screenshot`, and `evaluate`.
 

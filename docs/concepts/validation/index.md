@@ -77,13 +77,13 @@ The [Astral toolchain](python/astral.md) (uv, Ruff, ty) replaces pip, Flake8/Pyl
 
 [Playwright](web/playwright.md) provides browser automation through accessibility snapshots. [Chrome DevTools](web/devtools.md) gives access to performance profiling, network inspection, and debugging. See [Web validation](web/index.md) for an overview.
 
-## Why Agents Care More Than Humans
+## Feedback Loop Sensitivity
 
 A human developer runs the linter once before committing. They skim errors visually and fix them from memory. The 40-second wait is annoying but tolerable.
 
 A proper agent environment should run validation after every edit to confirm the change worked. It reads the full output to understand what to fix. That 40-second wait happens dozens of times per task. The agent cannot skim or work from memory.
 
-Without fast feedback loops, agents produce code that doesn't work. Strong verification guides agents toward correct results, but only when it's fast enough to run constantly.
+Without fast feedback loops, agents produce code that doesn't work. Strong verification guides agents toward correct results, but requires speed to run constantly.
 
 ## Related Topics
 

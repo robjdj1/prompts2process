@@ -45,15 +45,14 @@ biome lint --reporter=json .
 
 Biome aims for drop-in compatibility with ESLint and Prettier configs, though some edge cases differ. Check the migration guide when moving existing projects.
 
-## Why Biome for Agents
+## Workflow Fit
 
-Biome's design fits agent workflows:
+Biome replaces both ESLint and Prettier with one tool and one config file. Execution finishes in under 50ms for typical files.
 
-- **Single tool**: No coordination between ESLint and Prettier
-- **Single config**: One `biome.json` instead of `.eslintrc` plus `.prettierrc`
-- **Fast execution**: Sub-50ms for typical files
-- **Machine-readable output**: `--reporter=json` for programmatic parsing
-- **Auto-fix**: `--write` corrects issues in place
+For agent workflows:
+
+- `--reporter=json` outputs structured data
+- `--write` auto-fixes issues in place
 
 ## Agent Workflow Example
 
