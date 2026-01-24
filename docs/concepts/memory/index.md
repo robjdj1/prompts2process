@@ -29,7 +29,7 @@ Three types of file-based memory serve different purposes:
 | Skills (SKILL.md) | Multi-step procedures | On-demand |
 | Specs | Feature requirements | On-demand |
 
-Rules provide static context. Skills provide procedural memory with progressive disclosure. Specs persist requirements across sessions.
+Rules load at session start. Skills and specs load on demand for procedures and requirements.
 
 ## Non-File Memory
 
@@ -39,7 +39,7 @@ Alternative approaches store memory outside the filesystem:
 
 **Knowledge graphs** store entity relationships. An agent can traverse connections between concepts rather than searching flat text.
 
-**Memory services** like Mem0 and Letta (formerly MemGPT) provide managed memory layers. They extract, consolidate, and retrieve salient information dynamically, handling the complexity of memory management.
+**Memory services** like Mem0 and Letta (formerly MemGPT) provide managed memory layers. They extract and consolidate relevant information dynamically.
 
 These approaches suit applications requiring personalization across users or learning from large interaction histories. For coding agents working on a single codebase, file-based memory is simpler and sufficient.
 

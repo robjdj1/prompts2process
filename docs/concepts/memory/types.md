@@ -36,12 +36,7 @@ Markdown files stored in your repository:
 | Skills | .skills/deploy/SKILL.md | On invocation |
 | Specs | specs/auth.md | When referenced |
 
-Advantages:
-
-- Version-controlled with your code
-- Portable across tools (AGENTS.md standard)
-- No external dependencies
-- Team-reviewable
+Advantages: version-controlled with your code, portable across tools via the AGENTS.md standard, no external dependencies. Your team can review changes like any other code.
 
 For coding agents, this is the primary approach. See [File-Based Memory](file-memory.md) for organization patterns.
 
@@ -57,11 +52,11 @@ Store entities and relationships. Agents traverse connections rather than search
 
 Managed layers that handle memory extraction, consolidation, and retrieval:
 
-**Mem0**: Extracts salient information from conversations, consolidates across sessions, retrieves relevant context automatically.
+**Mem0**: Extracts relevant information from conversations, consolidates across sessions, retrieves context automatically.
 
 **Letta (formerly MemGPT)**: Implements memory hierarchy inspired by operating systems. Agents manage their own memory, moving data between in-context "RAM" and external "disk" storage.
 
-These services handle the complexity of memory management but add infrastructure dependencies.
+These services handle memory management but add infrastructure dependencies.
 
 For detailed evaluation of when these approaches are justified, see [Advanced Memory Approaches](advanced.md).
 

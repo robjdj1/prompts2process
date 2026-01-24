@@ -103,10 +103,7 @@ When in `packages/web/`:
 
 ## What to Include
 
-For guidance on what belongs in memory files (and what doesn't), see [Agent Rules](../rules/index.md). Key points:
-
-- Include: navigation hints, domain vocabulary, command syntax, non-obvious constraints
-- Avoid: generic best practices, personality instructions, things linters can enforce
+For guidance on what belongs in memory files, see [Agent Rules](../rules/index.md). Key points: include navigation hints, domain vocabulary, command syntax, and non-obvious constraints. Skip generic best practices, personality instructions, and anything linters can enforce.
 
 ## Related Topics
 

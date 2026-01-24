@@ -56,28 +56,13 @@ Think of specs as declarative memory: what needs to be built rather than how to 
 | Skills (SKILL.md) | Procedures, workflows | On-demand | Procedural memory |
 | Specs | Requirements, acceptance criteria | On-demand | Declarative goals |
 
-Rules tell the agent what it needs to know. Skills tell it how to do things. Specs tell it what to build.
-
 ## When to Use What
 
-**Use rules for**:
+Rules hold project conventions, domain vocabulary, navigation hints, and command syntax - anything that applies broadly.
 
-- Project conventions that apply broadly
-- Domain vocabulary
-- Navigation hints
-- Command syntax
+Skills are for multi-step procedures like deployment or release workflows. Use them when instructions are longer than a few hundred tokens or don't apply to every task.
 
-**Use skills for**:
-
-- Multi-step procedures (deployment, release, review)
-- Workflows that don't apply to every task
-- Instructions longer than a few hundred tokens
-
-**Use specs for**:
-
-- Feature requirements
-- Acceptance criteria
-- Work that spans multiple sessions
+Specs capture feature requirements and acceptance criteria, especially for work that spans multiple sessions.
 
 For guidance on rules content, see [Agent Rules](../rules/index.md).
 
