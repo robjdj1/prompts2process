@@ -1,7 +1,5 @@
 # Workflow Patterns
 
-Worktrees enable several patterns that address different agent development scenarios.
-
 ## Single-Task Isolation
 
 One worktree for one feature or bug fix. The agent works in isolation, then merges back.
@@ -29,9 +27,9 @@ Multiple agents working simultaneously, each in their own worktree.
 
 Each agent has:
 
-- Dedicated workspace with no file conflicts
-- Independent dependency installations
-- Isolated running processes
+- Own workspace with separate dependencies
+- No file conflicts between agents
+- Isolated processes
 
 Work proceeds without coordination overhead. The constraint: worktrees must be on different branches.
 
@@ -48,7 +46,7 @@ main/                 ← Your active development
 
 Run tests, explore changes with full IDE support, then return to your work without losing state.
 
-## When Worktrees Help vs Don't
+## When to Use Worktrees
 
 | Scenario | Worktree? |
 |----------|-----------|
@@ -59,16 +57,16 @@ Run tests, explore changes with full IDE support, then return to your work witho
 | Documentation update | Usually no |
 | Reviewing a PR during active work | Yes |
 
-The key question: would losing current state be disruptive? If yes, use a worktree.
+Use a worktree when losing current state would be disruptive.
 
-## The Overlap Problem
+## When Files Conflict
 
 Parallel worktrees work best when agents touch different files. When features overlap, merge conflicts become likely.
 
-**Strategies**:
+To avoid conflicts:
 
 - Assign non-overlapping features to parallel agents
-- Serialize work touching the same files
-- Merge frequently to reduce conflict scope
+- When files overlap, serialize the work
+- Frequent merges reduce conflict scope
 
-Worktrees provide file-level isolation, not semantic coordination.
+Worktrees provide file-level isolation. Coordinating overlapping changes is your job.

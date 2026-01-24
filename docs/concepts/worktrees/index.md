@@ -1,14 +1,14 @@
 # Git Worktree Workflows
 
-Git worktrees create isolated workspaces that share a single repository, enabling agents to work on multiple tasks simultaneously without file conflicts or context pollution.
+When an agent works on multiple features, switching branches leaves files dirty. Worktrees give each task its own directory while sharing Git history.
 
-## The Isolation Problem
+## Why Branches Don't Isolate
 
 When an agent works on a task, it needs a bounded workspace. Traditional branch switching fails this requirement:
 
-- **Context bleed**: Files modified for one task remain dirty when switching to another
-- **Concurrent work blocked**: Only one branch can be active at a time
-- **Broken continuity**: Stashing and switching disrupts running processes and dependency state
+- **Context bleed**: Files modified for one task remain dirty when switching
+- Concurrent work blocked because only one branch can be active
+- Stashing and switching disrupts running processes and dependency state
 
 Worktrees solve this by giving each task its own directory with an independent working tree, while sharing the underlying Git history.
 
@@ -22,9 +22,9 @@ Worktrees solve this by giving each task its own directory with an independent w
 | **Setup time** | Instant | Slow (full clone) | Fast |
 | **Agent parallelism** | No | Yes | Yes |
 
-Branch switching provides no isolation. Multiple clones duplicate everything. Worktrees provide isolation without duplication.
+Branch switching doesn't isolate files, and cloning duplicates everything. Worktrees share Git data while keeping working directories separate.
 
-## The Shared `.git` Model
+## How `.git` Sharing Works
 
 A worktree is a linked working tree pointing to the same `.git` directory:
 
@@ -51,10 +51,10 @@ Most agent workflows prefer project-local for simplicity.
 
 Worktrees align naturally with how agents work:
 
-- **Bounded context**: Each task gets a clean, isolated environment
-- **Parallel execution**: Multiple agents work simultaneously without coordination
-- **Interruptibility**: Switch between tasks without losing state
-- **Clean baselines**: Start each task from a known-good state
+- **Bounded context**: Each task gets its own isolated environment
+- Multiple agents work simultaneously without coordination overhead
+- Switch between tasks without losing state
+- Start each task from a known-good commit
 
 The overhead of creating a worktree pays off whenever isolation prevents confusion or protects the main working tree from experimental changes.
 

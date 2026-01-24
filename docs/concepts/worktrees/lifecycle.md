@@ -10,19 +10,19 @@ The minimal pattern:
 CREATE → USE → CLEANUP
 ```
 
-Create a worktree, do the work, remove it when done. No tracking, no gates - just isolation.
+Create a worktree, do the work, remove it when done. No tracking, no gates. Isolation.
 
 ## Safety Verification
 
 Adding checkpoints prevents common problems:
 
-**Pre-work baseline**: Run tests before making changes. This distinguishes pre-existing failures from problems you introduce.
+**Pre-work baseline**: Run tests before making changes to distinguish pre-existing failures from your changes. If possible find a way to persist the result of this to help ground the agent. 
 
-**Pre-commit review**: Show the diff to the user before committing. Prevents accidental commits of unintended changes.
+Show the diff to the user before committing. This prevents accidental inclusion of unintended changes.
 
-**Pre-merge confirmation**: Ask before merging to main. The user stays in control of what lands.
+**Pre-merge confirmation**: Ask before merging. The user decides what lands on main.
 
-These gates are about user consent, not bureaucracy.
+
 
 ## User Approval Gates
 
@@ -33,26 +33,26 @@ Agents operating in worktrees should not make permanent changes without user con
 3. User decides: approve, review more, or modify
 4. Only commit after explicit approval
 
-This pattern applies to merges too. The agent proposes, the user approves.
+This pattern applies to merges too. Agents propose changes and users approve them.
 
 ## Structured Workflows
 
 For teams needing more rigor, lifecycle can be formalized:
 
-- **Phase tracking**: Know whether a worktree is being set up, actively developed, or ready for review
-- **Edit guards**: Only allow file modifications during active development phases
-- **Validation gates**: Require tests to pass before requesting review
-- **Audit trails**: Record timestamps and state transitions
+- Phase tracking: know whether a worktree is in setup, development, or review
+- **Edit guards**: Only allow file modifications during active development
+- Require tests to pass before requesting review
+- **Audit trails**: Record timestamps and state transitions for compliance
 
 The right level of structure depends on context. Personal projects need less ceremony than enterprise compliance environments.
 
 ## Choosing Complexity
 
-| Need | Approach |
-|------|----------|
-| Personal projects | Basic lifecycle |
-| Team development | Add safety verification |
-| Compliance requirements | Add audit trails |
-| Multi-service projects | Add service coordination |
+| Need                    | Approach                 |
+|-------------------------|--------------------------|
+| Personal projects       | Basic lifecycle          |
+| Team development        | Add safety verification  |
+| Compliance requirements | Add audit trails         |
+| Multi-service projects  | Add service coordination |
 
 Start simple. Add formality when problems justify the overhead.
