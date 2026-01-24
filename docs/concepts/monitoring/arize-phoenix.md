@@ -1,42 +1,29 @@
 # Arize Phoenix
 
-Arize Phoenix is an open-source observability platform designed specifically for LLM applications. Unlike general-purpose tracing tools, Phoenix understands AI workloads and provides analysis features tailored to them.
+Arize Phoenix is an open-source observability platform for LLM applications.
 
-## What Phoenix Provides
+## Features
 
 ### Trace Visualization
 
 Phoenix renders traces as waterfall diagrams showing the hierarchy of operations. For an agent session, you see the parent agent span containing child LLM calls and tool executions, with timing for each.
 
-The visualization surfaces:
-
-- Which operations took the longest
-- How many LLM calls occurred
-- What tools were invoked and in what order
-- Where errors occurred in the chain
+The waterfall shows which operations took the longest, how many LLM calls occurred, what tools were invoked, and where errors occurred.
 
 ### AI-Aware Search
 
 Because Phoenix understands OpenInference conventions, you can query traces by AI-specific criteria:
 
 - Find all traces using a particular model
-- Filter by token count thresholds
-- Search for specific tool invocations
+- Filter by token count
+- Search for tool invocations
 - Identify high-latency LLM calls
-
-General tracing tools would require knowing the exact attribute names and building queries manually.
 
 ### Evaluation Integration
 
-Phoenix connects tracing with evaluation. You can:
+Phoenix connects tracing with evaluation. Run LLM-as-judge evaluations on traced conversations, score for hallucination or relevance, and compare results across prompt variations.
 
-- Run LLM-as-judge evaluations on traced conversations
-- Score traces for hallucination, relevance, or custom criteria
-- Compare evaluation results across prompt variations
-
-This closes the loop between observability and quality assessment.
-
-## Architecture Position
+## Architecture
 
 Phoenix sits at the end of the observability pipeline:
 
@@ -44,54 +31,40 @@ Phoenix sits at the end of the observability pipeline:
 Agent → OTel SDK → OTLP Export → Phoenix
 ```
 
-It receives spans via standard OTLP protocol, stores them, and provides a web interface for exploration. This means:
-
-- Any OTel-instrumented application can send to Phoenix
-- Phoenix doesn't require proprietary instrumentation
-- You can run Phoenix alongside other backends
+It receives spans via OTLP, stores them, and provides a web interface. Any OTel-instrumented application can send to Phoenix, and you can run Phoenix alongside other backends.
 
 ## Local-First Design
 
-Phoenix runs as a single container with embedded storage. This enables:
+Phoenix runs as a single container with embedded storage. Spin up Phoenix locally for development and see traces immediately. Traces stay on your infrastructure. No external dependencies for getting started.
 
-- **Development workflow**: Spin up Phoenix locally, see traces immediately
-- **Privacy**: Traces never leave your infrastructure
-- **Simplicity**: No external dependencies for getting started
-
-For production, Phoenix supports PostgreSQL for durable storage and horizontal scaling, but the local SQLite mode removes friction from development.
+For production, Phoenix supports PostgreSQL for durable storage and horizontal scaling, but local SQLite mode works for development.
 
 ## TypeScript SDK
 
-Phoenix provides TypeScript packages that simplify instrumentation:
+Phoenix provides TypeScript packages for instrumentation:
 
-| Package | Role |
-|---------|------|
-| `@arizeai/phoenix-otel` | Configures OTel with Phoenix-appropriate defaults |
-| `@arizeai/openinference-core` | Helpers for creating AI-specific spans |
-| `@arizeai/phoenix-client` | REST API client for programmatic access |
+| Package | Purpose |
+|---------|---------|
+| `@arizeai/phoenix-otel` | Configures OTel with Phoenix defaults |
+| `@arizeai/openinference-core` | Helpers for AI-specific spans |
+| `@arizeai/phoenix-client` | REST API client |
 
-These packages aren't required - any OTel SDK works - but they reduce boilerplate for common patterns.
+These packages are optional. Any OTel SDK works.
 
-## Relationship to OpenTelemetry
+## Phoenix and OTel
 
-Phoenix is an OTel-native backend, not a replacement for OTel:
+Phoenix is an OTel-native backend. OTel handles instrumentation and export. OpenInference adds AI-specific attributes. Phoenix consumes these traces and provides AI-focused analysis.
 
-- **OTel** defines how to instrument and export
-- **OpenInference** defines what AI attributes to capture
-- **Phoenix** consumes these traces and provides AI-focused analysis
+Phoenix improvements don't require instrumentation changes. Instrumentation improvements benefit all backends.
 
-This separation means Phoenix improvements don't require instrumentation changes, and instrumentation improvements benefit all backends including Phoenix.
-
-## When to Use Phoenix
-
-Phoenix fits when you need:
+## Use Cases
 
 - Self-hosted LLM observability
-- Local development tracing with zero setup friction
-- AI-specific analysis beyond generic APM tools
-- A foundation for evaluation workflows
+- Local development tracing
+- AI-specific analysis beyond generic APM
+- Evaluation workflows
 
-For teams already invested in Datadog or similar platforms, Phoenix can run alongside - send the same traces to both and use each for its strengths.
+For teams using Datadog or similar platforms, Phoenix can run alongside and receive the same traces.
 
 ## External Resources
 

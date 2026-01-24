@@ -2,78 +2,59 @@
 
 OpenTelemetry (OTel) is the vendor-neutral observability standard that provides the foundation for LLM tracing. It defines how to create, propagate, and export telemetry data.
 
-## Why OpenTelemetry
+## Background
 
-Before OpenTelemetry, every observability vendor had proprietary instrumentation. Switching backends meant rewriting instrumentation code. OTel solves this by standardizing:
+Before OTel, every observability vendor had proprietary instrumentation. Switching backends meant rewriting code. OTel standardizes APIs for creating traces and spans, SDKs for processing and exporting, OTLP for wire format, and semantic conventions for attribute naming.
 
-- **APIs** for creating traces and spans
-- **SDKs** for processing and exporting data
-- **OTLP** (OpenTelemetry Protocol) for wire format
-- **Semantic conventions** for consistent attribute naming
-
-For LLM observability, this means your tracing code works with Phoenix, Datadog, Honeycomb, or any OTLP-compatible backend without changes.
+For LLM observability, your tracing code works with Phoenix, Datadog, Honeycomb, or any OTLP-compatible backend without changes.
 
 ## Core Concepts
 
 ### Traces and Spans
 
-A **trace** represents a complete request journey. A **span** represents a single operation within that trace.
+A trace tracks a request from start to finish. A span is a single operation within that trace.
 
-Spans have:
+Spans have a name (what operation this is), timing (start and duration), attributes (key-value metadata), a parent link forming a tree, and a status.
 
-- **Name**: What operation this represents
-- **Timing**: Start time and duration
-- **Attributes**: Key-value metadata
-- **Parent**: Link to the containing span (forming a tree)
-- **Status**: Success, error, or unset
-
-In agent contexts, a trace might represent an entire user session, with spans for each LLM call, tool execution, and decision point.
+In agent contexts, a trace might cover an entire user session, with spans for each LLM call, tool execution, and decision point.
 
 ### Context Propagation
 
 Traces work across async boundaries and service calls because OTel propagates context. When you start a span, it automatically becomes the parent of any spans created within its scope.
 
-This is why agent frameworks that use OTel produce coherent traces without manual span linking - the context flows through the call stack.
+Agent frameworks that use OTel produce coherent traces without manual span linking because context flows through the call stack.
 
-### The TracerProvider
+### TracerProvider
 
-The TracerProvider is the central configuration point. It determines:
-
-- How spans are processed (batching, sampling)
-- Where spans are exported (which backends)
-- What resource attributes identify this service
+The TracerProvider is the central configuration point. It determines how spans are processed (batching, sampling), where spans are exported (which backends), and what resource attributes identify this service.
 
 Applications typically configure one TracerProvider at startup, then obtain Tracers from it throughout the codebase.
 
 ### Exporters and Processors
 
-**Exporters** send spans to backends. The OTLP exporter speaks the standard protocol understood by most observability platforms.
+Exporters send spans to backends. The OTLP exporter speaks the standard protocol understood by most observability platforms.
 
-**Processors** sit between span creation and export. The BatchSpanProcessor accumulates spans and sends them in batches for efficiency. The SimpleSpanProcessor exports immediately (useful for debugging but not production).
+Processors sit between span creation and export. The BatchSpanProcessor accumulates spans and sends them in batches. The SimpleSpanProcessor exports immediately (useful for debugging but not production).
 
 ## OpenTelemetry for AI
 
-Standard OTel provides generic span kinds like `CLIENT`, `SERVER`, and `INTERNAL`. These don't capture AI-specific semantics - there's no built-in way to distinguish an LLM call from a database query.
+Standard OTel provides generic span kinds like `CLIENT`, `SERVER`, and `INTERNAL`. These don't capture AI-specific semantics. There's no built-in way to distinguish an LLM call from a database query.
 
-This is where **OpenInference** enters. It extends OTel's semantic conventions with AI-specific span kinds (`LLM`, `AGENT`, `TOOL`) and attributes (`gen_ai.usage.input_tokens`, `llm.input_messages`).
+OpenInference extends OTel's semantic conventions with AI-specific span kinds (`LLM`, `AGENT`, `TOOL`) and attributes (`gen_ai.usage.input_tokens`, `llm.input_messages`).
 
-The relationship:
-
-- OTel provides the tracing infrastructure
-- OpenInference provides the AI vocabulary
-- Together they enable tooling that understands LLM workloads
+OTel provides the tracing infrastructure. OpenInference provides the AI vocabulary. Together they let tooling understand LLM workloads.
 
 ## Protocol Options
 
 OTel supports two transport protocols:
 
-**HTTP/protobuf**: Works through standard proxies and firewalls. Slightly higher per-request overhead. The pragmatic default.
+**HTTP/protobuf** works through standard proxies and firewalls. Slightly higher per-request overhead. The pragmatic default.
 
-**gRPC**: Lower latency through persistent connections and streaming. Better for high-volume scenarios. May require gRPC-aware infrastructure.
+**gRPC** offers lower latency through persistent connections and streaming. Better for high-volume scenarios. May require gRPC-aware infrastructure.
 
 Most development and moderate-scale production deployments use HTTP. gRPC becomes relevant at thousands of spans per second.
 
-## Vendor Neutrality in Practice
+## Vendor Neutrality
 
 The value of OTel's vendor neutrality is concrete:
 

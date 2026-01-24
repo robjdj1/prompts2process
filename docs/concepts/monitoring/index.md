@@ -2,41 +2,31 @@
 
 Observability for AI agents extends traditional application monitoring to capture AI-specific telemetry: prompts, responses, token counts, tool executions, and multi-step reasoning workflows.
 
-## Why Monitoring Matters for Agents
+## Agent Monitoring
 
-Traditional application monitoring answers "is it working?" and "is it fast?" AI agent monitoring must also answer "is it thinking correctly?" and "why did it do that?"
+Traditional application monitoring answers "is it working?" AI agent monitoring must also answer "why did it do that?"
 
-### The Debugging Challenge
+### Debugging
 
 When an agent produces incorrect output, the cause could be:
 
 - A poorly constructed prompt
 - Retrieved context that confused the model
-- A tool that returned unexpected data
-- Accumulated errors across a multi-step reasoning chain
+- A tool that returned unexpected data, or accumulated errors across a multi-step chain
 
-Without observability, debugging becomes guesswork. With traces, you can inspect exactly what the agent saw, what it decided, and why.
+With traces, you can inspect exactly what the agent saw and what it decided.
 
 ### Cost Visibility
 
-LLM APIs charge per token. A single agent session might make dozens of model calls, each with different context sizes. Observability surfaces:
-
-- Which operations consume the most tokens
-- Where context windows are being filled unnecessarily
-- Cost attribution per task or user
+LLM APIs charge per token. A single agent session might make dozens of model calls, each with different context sizes. Traces show which operations consume the most tokens, where context windows fill unnecessarily, and cost per task or user.
 
 ### Latency Analysis
 
-Agent latency isn't just network round-trips. It includes:
+Agent latency includes model inference startup, generation time (proportional to output length), tool execution (external API calls, file operations), and orchestration overhead between steps.
 
-- **Time-to-first-token**: Model inference startup time
-- **Generation time**: Proportional to output length
-- **Tool execution**: External API calls, file operations
-- **Orchestration overhead**: Framework processing between steps
+Traces decompose end-to-end latency into components.
 
-Traces decompose end-to-end latency into actionable components.
-
-## The Observability Stack
+## Stack Overview
 
 LLM observability builds on distributed tracing concepts but extends them for AI workloads:
 
@@ -61,14 +51,14 @@ LLM observability builds on distributed tracing concepts but extends them for AI
 | Layer | Role |
 |-------|------|
 | **OpenTelemetry** | Vendor-neutral standard for creating and exporting traces |
-| **OpenInference** | Semantic conventions that define what AI-specific attributes to capture |
-| **Arize Phoenix** | Platform that understands these conventions and provides AI-focused analysis |
+| **OpenInference** | Defines AI-specific attributes to capture |
+| **Arize Phoenix** | Consumes these traces for AI-focused analysis |
 
-This layering means you're not locked into any single vendor - the same instrumentation works with multiple backends.
+The same instrumentation works with any OTLP backend.
 
 ## Span Types
 
-OpenInference defines span kinds that map to AI operations:
+OpenInference defines span kinds that correspond to AI operations:
 
 | Span Kind | Represents |
 |-----------|------------|
@@ -78,8 +68,6 @@ OpenInference defines span kinds that map to AI operations:
 | `RETRIEVER` | Document or data lookup |
 | `EMBEDDING` | Vector generation |
 | `CHAIN` | A pipeline or workflow container |
-
-These aren't arbitrary categories - they reflect the fundamental operations in agentic systems and enable tooling to provide meaningful analysis.
 
 ### Trace Structure
 
@@ -94,7 +82,7 @@ AGENT (session)
 └── LLM (summary)
 ```
 
-Each span captures its inputs, outputs, timing, and relevant metadata. The hierarchy shows causal relationships - which LLM call triggered which tool execution.
+Each span captures its inputs, outputs, timing, and relevant metadata. The hierarchy is causal: which LLM call triggered which tool execution.
 
 ## Topics
 
