@@ -1,86 +1,52 @@
 # Subagents
 
-## What Are Subagents?
+## Overview
 
-Subagents are spawned child agents with isolated context windows that operate autonomously and return only relevant results to the parent agent.
+Subagents are child agents with their own context windows. They work on their own and return only the final results, so your main context stays clean.
 
-Key characteristics:
+Each subagent gets its own context window and can generally be run in parallel. They're separate execution contexts, not modes or profiles you switch between.
 
-- **Context isolation** - Each subagent has its own context window (~200k tokens)
-- **Autonomous operation** - Subagents work independently without parent supervision
-- **Result summarization** - Only final results return to the parent, preserving main context
-- **Parallel processing** - Multiple subagents can run simultaneously
-- **NOT alternate profiles/modes** - Subagents are truly separate execution contexts
+## Benefits
 
-## Why Use Subagents?
+Subagents help you manage context.
 
-Subagents are a core **context engineering** technique that help you:
-
-- **Preserve main context** - Offload exploratory work to avoid filling your primary context window
-- **Parallel execution** - Run independent tasks simultaneously for faster completion
-- **Specialized focus** - Each subagent can focus on one task without distraction
-- **Scalable orchestration** - Chain subagents together for complex multi-step workflows
+Offload exploratory work to keep your primary context clean. You can also run independent tasks in parallel, or chain subagents together when a workflow has multiple steps that each need focused context.
 
 ## Common Subagent Patterns
 
-### Explore Agent
+### Explore
 
-- **Purpose**: Fast codebase exploration and search
-- **Tools**: Read, Glob, Grep, WebFetch (read-only)
-- **Use case**: Finding files, understanding code structure, searching for patterns
+Looking for files or patterns? Read, Glob, Grep, WebFetch. Read-only, so it can search freely without risk.
 
-```
-Use an explore agent to find all authentication-related files
-```
+### Plan
 
-### Plan Agent
+Uses Read, Glob, Grep to gather context before you write code. Good for figuring out how to approach a feature.
 
-- **Purpose**: Design implementation approaches
-- **Tools**: Read, Glob, Grep (read-only)
-- **Use case**: Gathering context before implementation, architectural decisions
+### Build
 
-```
-Use a plan agent to design how to add dark mode support
-```
+Give it detailed specs and it writes files. Has Write, Read, Edit, Bash. Spawn several to write components in parallel.
 
-### Build Agent
+### Research
 
-- **Purpose**: Implement specific files from detailed specifications
-- **Tools**: Write, Read, Edit, Bash
-- **Use case**: Parallel file implementation from specs
-
-```
-Use build agents to implement these 3 components in parallel
-```
-
-### Research Agent
-
-- **Purpose**: Investigate questions and gather information
-- **Tools**: Read, Glob, Grep, WebFetch
-- **Use case**: Deep dives, documentation review, understanding unfamiliar code
-
-```
-Research how error handling works in this codebase
-```
+For deep dives. Read, Glob, Grep, WebFetch. Use when you need to understand unfamiliar code or review documentation.
 
 ## Runtime Support
 
-| Runtime | Subagent Support | Documentation |
-|---------|-----------------|---------------|
-| Claude Code | ✓ | [docs](https://code.claude.com/docs/en/sub-agents) |
-| Opencode | ✓ | [docs](https://opencode.ai/docs/agents/) |
-| Cursor | ✓ | [docs](https://cursor.com/docs/agent/subagents) |
-| Cline | ✗ | — |
-| Copilot | ✗ | — |
+| Runtime     | Subagent Support | Documentation                                      |
+|-------------|------------------|----------------------------------------------------|
+| Claude Code | ✓                | [docs](https://code.claude.com/docs/en/sub-agents) |
+| Opencode    | ✓                | [docs](https://opencode.ai/docs/agents/)           |
+| Cursor      | ✓                | [docs](https://cursor.com/docs/agent/subagents)    |
+| Cline       | ✗                | —                                                  |
+| Copilot     | ✗                | —                                                  |
 
 See the [feature support table](runtimes/index.md#feature-support) for more details.
 
-## Best Practices
+## Tips
 
-- **Use subagents early** - Spawn exploration agents at the start of conversations to gather context efficiently
-- **Don't nest subagents** - Most runtimes prevent or discourage nested subagent spawning
-- **Return concise results** - Configure subagents to summarize findings rather than dumping raw data
-- **Use file-based communication** - For complex workflows, have subagents write intermediate results to files
+Spawn exploration agents early to gather context before you start building.
+
+Avoid nesting subagents (most runtimes prevent this anyway). Have subagents summarize findings rather than dump raw data; for complex workflows, they can write intermediate results to files for other agents to pick up.
 
 ## Learn More
 
