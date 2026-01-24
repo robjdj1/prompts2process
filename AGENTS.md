@@ -14,3 +14,6 @@ This is a repository utilized in the "Prompts to Process" workshop. It contains 
 - Do not utilize emojis in code, code comments or documentation.
 - Utilize ./.worktrees for worktrees in the current repository. This directory should already exist and is in the .gitignore. 
 - Utilize your explore subagent when you are asked to implement or plan work. This is required to gain sufficient context. 
+
+## Current State 
+- We are currently actively developing the content and tools in this repository. Some parts may be incomplete or in flux.  
