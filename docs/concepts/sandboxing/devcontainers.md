@@ -2,18 +2,18 @@
 
 IDE-native isolation that makes sandboxing transparent to both developers and agents. The agent operates inside a container but sees a normal development environment.
 
-## Why Devcontainers for Agents
+## Devcontainers for Agents
 
-Devcontainers solve the friction problem with sandboxing:
+Devcontainers reduce sandboxing friction:
 
-- **IDE integration**: VS Code, JetBrains, and other editors connect natively
-- **Transparent isolation**: Agents see a full environment, unaware they're contained
-- **Portable configuration**: `.devcontainer/` travels with the repository
-- **Reproducible environments**: Same setup across machines, CI, and agent executions
+- VS Code, JetBrains, and other editors connect natively
+- Agents see a full environment without knowing they're sandboxed
+- Config travels with the repo in `.devcontainer/`
+- Same setup everywhere: local machines, CI, agent runs
 
-The agent doesn't need special sandbox awareness—it just works in an environment that happens to be isolated.
+The agent doesn't need special sandbox awareness. It works in an environment that happens to be isolated.
 
-## How It Works
+## Architecture
 
 ```
 ┌─────────────────────────────────────┐
@@ -71,12 +71,7 @@ For agent isolation, add restrictions:
 }
 ```
 
-This provides:
-
-- No network access (`--network=none`)
-- Memory limit of 4GB
-- CPU limit of 2 cores
-- Only project directory mounted
+The container has no network access (`--network=none`), 4GB memory and 2 CPU cores, with only the project directory mounted.
 
 ## Integration with Agent Runtimes
 
@@ -103,23 +98,13 @@ Devcontainers aren't production sandboxes:
 | **Networking complexity** | Allowing specific hosts requires extra configuration |
 | **Startup time** | Initial container build can be slow |
 
-For development with trusted codebases, these tradeoffs are acceptable. For untrusted code at scale, stronger isolation is needed.
+For development with trusted codebases, these tradeoffs are fine. For untrusted code at scale, stronger isolation is needed.
 
-## When Devcontainers Fit
+## Use Cases
 
-**Good fit**:
+**Good fit**: Local development with AI agents, team environments needing reproducibility, projects already using devcontainers, and trusted internal codebases.
 
-- Local development with AI agents
-- Team environments needing reproducibility
-- Projects already using devcontainers
-- Trusted internal codebases
-
-**Poor fit**:
-
-- Running AI-generated code from unknown sources
-- Multi-tenant platforms
-- Environments requiring kernel-level isolation
-- Compliance regimes demanding VM separation
+**Poor fit**: Running AI-generated code from unknown sources, multi-tenant platforms, environments requiring kernel-level isolation, or compliance regimes demanding VM separation.
 
 ## External Resources
 

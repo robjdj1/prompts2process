@@ -13,9 +13,9 @@ Containers isolate through Linux kernel features:
 | **seccomp** | Filter allowed system calls |
 | **Capabilities** | Restrict root privileges |
 
-An agent running in a container sees its own filesystem root, process table, and network stack—isolated from the host and other containers.
+An agent running in a container sees its own filesystem root, process table, and network stack. It's isolated from the host and other containers.
 
-## The Shared Kernel Tradeoff
+## Shared Kernel
 
 Containers don't run their own kernel:
 
@@ -28,13 +28,11 @@ Containers don't run their own kernel:
 └──────────────┴──────────────┴──────────┘
 ```
 
-This means:
+- Milliseconds to start (no kernel boot)
+- Low memory overhead since the kernel isn't duplicated
+- But kernel exploits can affect all containers on a host
 
-- **Fast startup**: No kernel boot, milliseconds to start
-- **Low overhead**: No memory duplication for kernel
-- **Security boundary**: Kernel exploits can affect all containers on a host
-
-Container escapes exist. They're patched, but the attack surface remains. For trusted development workloads, this risk is acceptable.
+Container escapes exist. They're patched, but the attack surface remains. For trusted development workloads, this risk is fine.
 
 ## Basic Docker Isolation
 
@@ -53,14 +51,9 @@ docker run --rm -it \
   bash
 ```
 
-This provides:
+The container has no network access, memory and CPU limits, a read-only root filesystem, and only the project directory is writable.
 
-- No network access
-- Memory and CPU limits
-- Read-only root filesystem
-- Only project directory writable
-
-## Docker Sandboxes (Experimental)
+## Docker Sandboxes
 
 Docker's purpose-built isolation for AI agents extends the container model:
 
@@ -72,13 +65,7 @@ docker sandbox run myagent
 # Changes mirror back to host directory
 ```
 
-Key features:
-
-- **Automatic mirroring**: Local directory synced into sandbox
-- **Agent integration**: Native support for Claude Code, Gemini CLI
-- **Simplified setup**: No manual volume mounts or network configuration
-
-This represents Docker's recognition that agents need isolation patterns different from traditional containers.
+Key features: automatic mirroring of local directories into the sandbox, native support for Claude Code and Gemini CLI, and simplified setup without manual volume mounts or network configuration. Docker built this for agent isolation needs.
 
 ## Security Hardening
 
@@ -116,7 +103,7 @@ Prevent privilege escalation:
 docker run --security-opt no-new-privileges ...
 ```
 
-## When Containers Suffice
+## Container Use Cases
 
 | Scenario | Container Appropriate? |
 |----------|------------------------|
@@ -124,7 +111,7 @@ docker run --security-opt no-new-privileges ...
 | CI/CD with controlled inputs | Yes |
 | Internal tools, known codebase | Yes |
 
-The deciding factor: can you accept the (small but nonzero) risk of container escape? For developer machines running trusted code, this is typically acceptable.
+Can you accept the (small but nonzero) risk of container escape? For developer machines running trusted code, it usually works.
 
 ## External Resources
 

@@ -2,16 +2,16 @@
 
 Isolation strategies for autonomous agent execution. When agents write and run code, they need boundaries that contain failures, prevent data exfiltration, and limit the blast radius of mistakes.
 
-## The Agent Trust Problem
+## Agent Trust
 
 Traditional development assumes human judgment at execution time. Agents change this assumption:
 
-- **Arbitrary code execution**: Agents generate and run code with system access
-- **Prompt injection**: Malicious inputs can hijack agent behavior
-- **Compounding errors**: Even well-intentioned agents make mistakes that cascade
-- **Scale of operations**: Permission prompts don't work when agents run thousands of commands
+- Agents generate and run code with **system access**
+- Malicious inputs can hijack behavior (prompt injection)
+- Mistakes cascade in autonomous execution
+- Permission prompts fail at scale since agents run thousands of commands
 
-The question isn't whether to sandbox agents, but how deeply to isolate them.
+The question is how deeply to isolate them.
 
 ## Isolation Boundaries
 
@@ -26,7 +26,7 @@ Sandboxing restricts agent capabilities across several dimensions:
 
 Effective sandboxing addresses all four. Restricting just filesystem access leaves network exfiltration open.
 
-## Isolation Depth Spectrum
+## Isolation Levels
 
 More isolation means more overhead. Choose based on threat model:
 
@@ -38,11 +38,9 @@ More isolation means more overhead. Choose based on threat model:
 
 Each level up adds a security boundary but increases setup complexity and resource usage.
 
-## Choosing Isolation Depth
+## Picking a Level
 
-**Local development**: Devcontainers balance security and convenience. They integrate with editors, provide reproducible environments, and contain most mistakes without significant overhead.
-
-**Trusted internal tools**: OS-level restrictions may suffice. If the agent only runs against known codebases in controlled environments, lightweight sandboxing reduces friction.
+For local development, devcontainers balance security and convenience. They integrate with editors, provide reproducible environments, and contain most mistakes without significant overhead. For trusted internal tools, OS-level restrictions may suffice when agents only run against known codebases in controlled environments.
 
 **The decision matrix**:
 
