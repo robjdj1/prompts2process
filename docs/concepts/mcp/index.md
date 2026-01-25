@@ -71,8 +71,6 @@ Load tool definitions on-demand. Example: Cursor's `@tool` syntax fetches defini
 | JIRA       | Community servers                       | `curl`           | **MCP**              |
 | Linear     | Community servers                       | `curl`           | **MCP**              |
 
-See also: [MCP Decision Tree](../tools/index.md#mcp-decision-tree)
-
 ## Effective Patterns
 
 Don't chain 100 MCP tool calls. Write a script that loops.

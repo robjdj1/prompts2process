@@ -67,6 +67,8 @@ nav:
   - Home: index.md
   - Setup:
       - setup/index.md
+      - Devcontainer: setup/devcontainer.md
+      - Host: setup/host.md
   - Concepts:
       - concepts/index.md
       - Subagents: concepts/subagents.md
@@ -83,6 +85,7 @@ nav:
           - Bash: concepts/tools/bash.md
           - Grep: concepts/tools/grep.md
           - Glob: concepts/tools/glob.md
+          - MCP: concepts/tools/mcp.md
       - Validation Tools:
           - concepts/validation/index.md
           - Python:
@@ -129,6 +132,11 @@ nav:
           - Cursor: concepts/runtimes/cursor.md
           - Cline: concepts/runtimes/cline.md
           - Opencode: concepts/runtimes/opencode.md
+      - Testing:
+          - concepts/testing/index.md
+          - TDD Example: concepts/testing/tdd-example-workflow.md
+  - Standards:
+      - standards/standards.md
   - Tutorials:
       - tutorials/index.md
   - Reference:

@@ -13,7 +13,7 @@ Topics you can read in any order.
 - [MCP](mcp/index.md)
 - [Monitoring](monitoring/index.md)
 - [Hooks](hooks/index.md)
-- Testing - *coming soon*
+- [Testing](testing/index.md)
 - [Memory](memory/index.md)
 - [Worktrees](worktrees/index.md)
 - [Sandboxing](sandboxing/index.md)

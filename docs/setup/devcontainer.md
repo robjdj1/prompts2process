@@ -211,8 +211,7 @@ Once your devcontainer is set up:
 
 1. [Return to setup overview](index.md)
 2. Review the [workshop overview](../index.md)
-3. Explore the [sandbox application](../sandbox.md)
-4. Read about [agent workflows](../workflows.md)
+3. Explore the concepts and tools documentation
 
 ## Additional Resources
 

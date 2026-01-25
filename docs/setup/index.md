@@ -145,8 +145,7 @@ You should see the Raccoon Rocket Lab application running at `http://localhost:5
 Once your environment is set up:
 
 1. Review the [workshop overview](../index.md)
-2. Explore the [sandbox application](../sandbox.md)
-3. Read about [agent workflows](../workflows.md)
+2. Explore the concepts and tools documentation
 
 ## Getting Help
 
