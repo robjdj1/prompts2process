@@ -25,6 +25,18 @@ else
     echo "Warning: OpenCode not found in PATH"
 fi
 
+# Install sandbox dependencies and Playwright browsers
+if [ -d "sandbox/raccoon-rocket-lab" ]; then
+    echo "Installing sandbox dependencies..."
+    cd sandbox/raccoon-rocket-lab
+    bun install --frozen-lockfile
+
+    echo "Installing Playwright browsers..."
+    cd apps/client
+    bun playwright install --with-deps chromium
+    cd ../../..
+fi
+
 # Check for credentials
 if [ -d "$HOME/.claude" ] && [ -f "$HOME/.claude/.credentials.json" ]; then
     echo "Claude credentials mounted from host"

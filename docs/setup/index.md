@@ -2,11 +2,157 @@
 
 Get your development environment ready before the workshop.
 
-## Quick Checklist
+## Setup Overview
 
-- [ ] Install Claude Code CLI
-- [ ] Configure API credentials
-- [ ] Set up the `.agents` directory structure
-- [ ] Verify installation
+Workshop setup has two phases:
+1. **Common Setup** - Required for all participants (authentication and repository)
+2. **Environment Setup** - Choose devcontainer or host machine path
 
-*Detailed setup instructions coming soon.*
+## Common Setup (Everyone)
+
+Complete these steps first, regardless of which environment path you choose.
+
+### 1. Install Claude Code CLI
+
+```bash
+npm install -g @anthropic-ai/claude-code
+```
+
+### 2. Authenticate Claude Code
+
+```bash
+claude
+```
+
+Follow the prompts to enter your Anthropic API key from [console.anthropic.com](https://console.anthropic.com).
+
+This creates `~/.claude/.credentials.json` with your credentials.
+
+### 3. Authenticate OpenCode (Optional)
+
+Only needed if you want to use both agents:
+
+```bash
+npm install -g @opencode-ai/cli
+opencode auth
+```
+
+Enter your OpenRouter API key from [openrouter.ai](https://openrouter.ai).
+
+### 4. Clone Repository
+
+```bash
+git clone <repo-url>
+cd prompts2process
+```
+
+## Choose Your Environment Path
+
+Now select how you want to run the development environment:
+
+### Devcontainer (Recommended)
+
+Best for consistent, pre-configured environments with all tools installed.
+
+**Pros:**
+- No host configuration needed
+- Consistent environment across all systems
+- Isolated from host system
+- All tools pre-installed
+
+**Cons:**
+- Requires Docker Desktop
+- Larger initial download
+
+**Prerequisites:**
+- Docker Desktop - Download from [docker.com](https://docker.com)
+- Devcontainer CLI - `npm install -g @devcontainers/cli`
+
+[Continue to Devcontainer Setup →](devcontainer.md)
+
+### Host Machine
+
+Install tools directly on your machine without Docker.
+
+**Pros:**
+- No Docker required
+- Faster startup after initial setup
+- Direct access to tools
+
+**Cons:**
+- Manual tool installation
+- Environment varies by system
+- Potential conflicts with existing tools
+
+**Prerequisites:**
+- Node.js 22+ - Via [nvm](https://github.com/nvm-sh/nvm) or package manager
+- Bun Runtime - From [bun.sh](https://bun.sh)
+- Python 3.12+ - Via package manager
+- uv - From [astral.sh/uv](https://astral.sh/uv)
+
+[Continue to Host Setup →](host.md)
+
+## Quick Reference
+
+### Devcontainer Quick Start
+
+After completing common setup above:
+
+```bash
+# Install devcontainer CLI
+npm install -g @devcontainers/cli
+
+# Launch container from repository directory
+devcontainer up --config .devcontainer/both-agents/devcontainer.json
+```
+
+[Full devcontainer instructions →](devcontainer.md)
+
+### Host Quick Start
+
+After completing common setup above:
+
+```bash
+# Install tools (see host guide for details)
+# Then install dependencies
+uv sync && cd sandbox/raccoon-rocket-lab && bun install && cd ../..
+
+# Start application
+make web
+```
+
+[Full host setup instructions →](host.md)
+
+## Verification
+
+After completing your chosen environment setup, verify everything works:
+
+```bash
+# Check Claude Code version
+claude --version
+
+# Start the sandbox application
+make web
+
+# Test in another terminal
+curl http://localhost:5173
+```
+
+You should see the Raccoon Rocket Lab application running at `http://localhost:5173`.
+
+## Next Steps
+
+Once your environment is set up:
+
+1. Review the [workshop overview](../index.md)
+2. Explore the [sandbox application](../sandbox.md)
+3. Read about [agent workflows](../workflows.md)
+
+## Getting Help
+
+If you encounter issues during setup:
+
+1. Check the troubleshooting section in your setup guide ([devcontainer](devcontainer.md#troubleshooting) / [host](host.md#troubleshooting))
+2. Review your system meets prerequisites
+3. Try the alternative setup path
+4. Ask for help during the workshop session

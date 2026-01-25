@@ -1,0 +1,30 @@
+.appContainer {
+  font-family: system-ui, sans-serif;
+  height: 100vh;
+  background-image: url(/assets/backgrounds/mission-control.jpeg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  overflow: hidden;
+}
+
+.splitViewport {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.configPanel {
+  width: 40%;
+  padding: var(--spacing-lg, 2rem);
+  overflow-y: auto;
+  background-color: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+.missionControlPanel {
+  width: 60%;
+  height: 100vh;
+  overflow: hidden;
+}

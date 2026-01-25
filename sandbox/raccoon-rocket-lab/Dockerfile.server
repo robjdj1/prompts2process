@@ -1,0 +1,21 @@
+FROM oven/bun:1.1
+
+WORKDIR /app
+
+# Copy workspace configuration
+COPY package.json bun.lock ./
+COPY packages/shared ./packages/shared
+COPY apps/server ./apps/server
+
+# Install dependencies
+RUN bun install --frozen-lockfile
+
+WORKDIR /app/apps/server
+
+# Build the server
+RUN bun run build
+
+EXPOSE 3001
+
+# Run the server with remote binding enabled
+CMD ["bun", "run", "src/index.ts"]

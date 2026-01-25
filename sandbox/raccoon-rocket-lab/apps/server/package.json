@@ -1,0 +1,22 @@
+{
+  "name": "@raccoon-rocket-lab/server",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "start": "bun run dist/index.js",
+    "test": "bun test",
+    "clean": "rm -rf dist",
+    "lint": "biome lint ./src"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.7.6",
+    "@raccoon-rocket-lab/shared": "workspace:*",
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.0",
+    "typescript": "^5.7.0"
+  }
+}

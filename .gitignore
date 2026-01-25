@@ -99,11 +99,21 @@ _archive
 # MkDocs
 site/
 public/
+# Allow sandbox app public assets
+!sandbox/**/public/
+!sandbox/**/public/**
 
 # TypeScript/Bun build artifacts
 .turbo/
 *.tsbuildinfo
 ts/packages/core/tsconfig.tsbuildinfo
+
+# Allow sandbox lib directories
+!sandbox/**/lib/
+!sandbox/**/lib/**
 /videos
 /.playwright-mcp.agents/configs/
 .opencode/opencode-config.global.json
+/.playwright-mcp
+*.sqlite
+*.db

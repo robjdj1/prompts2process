@@ -1,0 +1,72 @@
+version: "3.8"
+
+# Docker Compose configuration for remote testing
+# This setup simulates a distributed deployment where client and server
+# run on separate hosts, testing cross-host communication.
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    ports:
+      - "3001:3001"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3001
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - rocket-net
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    ports:
+      - "5173:5173"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5173
+      - VITE_API_URL=http://server:3001
+      - VITE_API_PROXY_TARGET=http://server:3001
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks:
+      - rocket-net
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.48.0-jammy
+    depends_on:
+      client:
+        condition: service_healthy
+    environment:
+      - PLAYWRIGHT_BASE_URL=http://client:5173
+    volumes:
+      - ./apps/client/tests:/app/tests:ro
+      - ./apps/client/playwright.config.ts:/app/playwright.config.ts:ro
+      - ./test-results:/app/test-results
+    working_dir: /app
+    command: >
+      sh -c "
+        npm init -y &&
+        npm install @playwright/test &&
+        npx playwright test tests/e2e/remote-connectivity.spec.ts --reporter=list
+      "
+    networks:
+      - rocket-net
+
+networks:
+  rocket-net:
+    driver: bridge

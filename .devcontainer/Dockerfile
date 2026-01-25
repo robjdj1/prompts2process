@@ -11,6 +11,11 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y nodejs \
     && npm install -g npm@latest
 
+# Install Bun runtime
+RUN curl -fsSL https://bun.sh/install | bash \
+    && mv /root/.bun/bin/bun /usr/local/bin/bun \
+    && mv /root/.bun/bin/bunx /usr/local/bin/bunx
+
 # Install uv for Python management
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
     && mv /root/.local/bin/uv /usr/local/bin/uv \
@@ -36,10 +41,14 @@ RUN if [ "$INSTALL_OPENCODE" = "true" ]; then \
     && mv /root/.opencode/bin/opencode /usr/local/bin/opencode; \
     fi
 
-# Set up Python 3.12 as default via uv
+# Set up Python 3.12 as default via uv (for root)
 RUN uv python install 3.12
 
 USER vscode
 
 # Ensure uv is available for vscode user
 ENV PATH="/home/vscode/.local/bin:$PATH"
+
+# Set up Python 3.12 for vscode user and create necessary directories
+RUN uv python install 3.12 \
+    && mkdir -p /home/vscode/.local/share/uv
