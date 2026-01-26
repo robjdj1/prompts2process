@@ -133,12 +133,7 @@ describe("Stryker Mutation Testing Configuration", () => {
     it("should define all required top-level fields", async () => {
       const content = await readFile(configPath, "utf-8");
 
-      const requiredFields = [
-        "testRunner",
-        "mutate",
-        "reporters",
-        "htmlReporter",
-      ];
+      const requiredFields = ["testRunner", "mutate", "reporters", "htmlReporter"];
 
       for (const field of requiredFields) {
         expect(content.includes(field), `config should define ${field} field`).toBe(true);

@@ -31,8 +31,10 @@ test.describe("Leaderboard in Mission Control", () => {
     expect(windowBox).not.toBeNull();
     expect(leaderboardBox).not.toBeNull();
 
-    // Leaderboard should be horizontally adjacent to observation window (to the right)
-    expect(leaderboardBox!.x).toBeGreaterThanOrEqual(windowBox!.x + windowBox!.width - 10);
+    if (windowBox && leaderboardBox) {
+      // Leaderboard should be horizontally adjacent to observation window (to the right)
+      expect(leaderboardBox.x).toBeGreaterThanOrEqual(windowBox.x + windowBox.width - 10);
+    }
   });
 });
 
