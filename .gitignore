@@ -115,6 +115,10 @@ ts/packages/core/tsconfig.tsbuildinfo
 # Allow sandbox lib directories
 !sandbox/**/lib/
 !sandbox/**/lib/**
+
+# Allow devcontainer lib directory
+!.devcontainer/lib/
+!.devcontainer/lib/**
 /videos
 /.playwright-mcp.agents/configs/
 .opencode/opencode-config.global.json

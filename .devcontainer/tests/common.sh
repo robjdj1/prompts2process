@@ -1,16 +1,13 @@
 #!/bin/bash
 # Common utilities for devcontainer test scripts
+# This file sources the library and provides backwards compatibility
 
-check_prerequisites() {
-    if ! command -v devcontainer &> /dev/null; then
-        echo "Error: 'devcontainer' CLI not found."
-        echo "Install it with: npm install -g @devcontainers/cli"
-        exit 1
-    fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB_DIR="$SCRIPT_DIR/../lib"
 
-    if ! command -v docker &> /dev/null; then
-        echo "Error: 'docker' not found."
-        echo "Install Docker Desktop or Docker Engine first."
-        exit 1
-    fi
-}
+# Source library files
+source "$LIB_DIR/common.sh"
+source "$LIB_DIR/profiles.sh"
+
+# Backwards compatibility: check_prerequisites is now in lib/common.sh
+# The function is already available after sourcing

@@ -1,5 +1,5 @@
 .PHONY: install doc-serve doc-serve-background doc-stop doc-status build clean test web web-background web-down web-status
-.PHONY: devcontainer-install-cli devcontainer-test devcontainer-test-all devcontainer-test-all-parallel
+.PHONY: devcontainer-install-cli devcontainer-test devcontainer-test-all devcontainer-test-all-parallel devcontainer-test-parallel-local devcontainer-test-parallel-isolated
 
 WEBAPP_DIR := sandbox/raccoon-rocket-lab
 
@@ -13,10 +13,12 @@ MKDOCS_PORT := 35101
 
 doc-serve: doc-stop
 	@echo "Starting mkdocs (foreground, Ctrl+C to stop)..."
+	@rm -rf site/
 	@uv run mkdocs serve -a 0.0.0.0:$(MKDOCS_PORT)
 
 doc-serve-background: doc-stop
 	@echo "Starting mkdocs (background)..."
+	@rm -rf site/
 	@setsid sh -c 'echo $$$$ > $(MKDOCS_PGID); exec uv run mkdocs serve -a 0.0.0.0:$(MKDOCS_PORT)' > .mkdocs.log 2>&1 &
 	@sleep 1
 	@if [ -f $(MKDOCS_PGID) ]; then \
@@ -69,3 +71,7 @@ devcontainer-test: test-profile
 devcontainer-test-all: test-all
 
 devcontainer-test-all-parallel: test-all-parallel
+
+devcontainer-test-parallel-local: test-parallel-local
+
+devcontainer-test-parallel-isolated: test-parallel-isolated

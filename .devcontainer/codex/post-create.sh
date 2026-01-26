@@ -3,60 +3,23 @@
 
 set -euo pipefail
 
-echo "Setting up Codex environment..."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB_DIR="$SCRIPT_DIR/../lib"
 
-# Save workspace root for later use
-WORKSPACE_ROOT="$(pwd)"
+# Source library files
+source "$LIB_DIR/common.sh"
+source "$LIB_DIR/profiles.sh"
+source "$LIB_DIR/setup.sh"
+source "$LIB_DIR/credentials.sh"
 
-# Create symbolic links from .codex to shared .agents subdirs (commands, skills)
-echo "Creating agent config symlinks..."
+PROFILE="codex"
+export WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(pwd)}"
 
-if [ -d "$WORKSPACE_ROOT/.agents" ]; then
-    mkdir -p "$WORKSPACE_ROOT/.codex"
-    for subdir in commands skills; do
-        if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
-            if [ ! -e "$WORKSPACE_ROOT/.codex/$subdir" ]; then
-                ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.codex/$subdir"
-                echo "Created symlink: .codex/$subdir -> .agents/$subdir"
-            elif [ -L "$WORKSPACE_ROOT/.codex/$subdir" ]; then
-                echo "Symlink .codex/$subdir already exists"
-            fi
-        fi
-    done
-else
-    echo "Warning: .agents directory not found, skipping symlinks"
-fi
+# Run setup
+run_profile_setup "$PROFILE"
 
-# Install project Python dependencies
-if [ -f "pyproject.toml" ]; then
-    echo "Installing Python dependencies with uv..."
-    uv sync
-fi
+# Check credentials (non-fatal)
+check_credentials_for_profile "$PROFILE" || true
 
-# Verify Codex installation
-if command -v codex &> /dev/null; then
-    echo "Codex installed: $(codex --version 2>/dev/null || echo 'version unknown')"
-else
-    echo "Warning: Codex not found in PATH"
-fi
-
-# Install sandbox dependencies (Playwright browsers pre-installed in image)
-if [ -d "sandbox/raccoon-rocket-lab" ]; then
-    echo "Installing sandbox dependencies..."
-    cd sandbox/raccoon-rocket-lab
-    bun install --frozen-lockfile
-    cd ..
-fi
-
-# Check for credentials
-CREDS_HELPER="$WORKSPACE_ROOT/.devcontainer/codex-credentials.sh"
-if [ -f "$CREDS_HELPER" ]; then
-    source "$CREDS_HELPER"
-    check_codex_credentials || true
-fi
-
-echo ""
-echo "Codex environment ready."
-echo "Full network access enabled (trust-based approach)."
-echo ""
-echo "Run 'codex' to start the AI coding agent."
+# Print ready message
+print_ready_message "$PROFILE"

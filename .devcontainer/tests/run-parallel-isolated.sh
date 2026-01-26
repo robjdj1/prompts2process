@@ -11,7 +11,8 @@ WORKTREE_BASE="$PROJECT_ROOT/.worktrees"
 source "$SCRIPT_DIR/common.sh"
 check_prerequisites
 
-PROFILES=("claude-code" "claude-code-standard" "opencode" "both-agents" "codex" "all-agents")
+# Use profiles from library (single source of truth)
+PROFILES=("${DEVCONTAINER_PROFILES[@]}")
 declare -A RESULTS
 declare -A PIDS
 declare -A WORKTREES
@@ -31,7 +32,7 @@ mkdir -p "$WORKTREE_BASE"
 CURRENT_BRANCH=$(git -C "$PROJECT_ROOT" rev-parse --abbrev-ref HEAD)
 
 # Setup worktrees for each profile
-echo "Setting up isolated worktrees..."
+log_info "Setting up isolated worktrees..."
 for profile in "${PROFILES[@]}"; do
     WORKTREE_PATH="$WORKTREE_BASE/test-$profile"
     WORKTREES[$profile]="$WORKTREE_PATH"
@@ -50,7 +51,7 @@ echo ""
 
 cleanup() {
     echo ""
-    echo "Cleaning up worktrees..."
+    log_info "Cleaning up worktrees..."
     for profile in "${PROFILES[@]}"; do
         WORKTREE_PATH="${WORKTREES[$profile]:-}"
         if [ -n "$WORKTREE_PATH" ] && [ -d "$WORKTREE_PATH" ]; then
@@ -67,13 +68,13 @@ trap cleanup EXIT
 
 FAILED=0
 
-echo "Starting all tests in parallel..."
+log_info "Starting all tests in parallel..."
 echo ""
 
 # Launch tests in parallel, each in its own worktree
 for profile in "${PROFILES[@]}"; do
     WORKTREE_PATH="${WORKTREES[$profile]}"
-    echo "Launching test: $profile (worktree: test-$profile)"
+    log_info "Launching test: $profile (worktree: test-$profile)"
 
     # Run test-profile.sh with the worktree as PROJECT_ROOT
     (
@@ -92,11 +93,11 @@ echo ""
 for profile in "${PROFILES[@]}"; do
     if wait "${PIDS[$profile]}"; then
         RESULTS[$profile]="PASS"
-        echo "Result: $profile - PASS"
+        log_success "Result: $profile - PASS"
     else
         RESULTS[$profile]="FAIL"
         FAILED=$((FAILED + 1))
-        echo "Result: $profile - FAIL"
+        log_error "Result: $profile - FAIL"
     fi
 done
 
@@ -108,17 +109,17 @@ echo "============================================"
 for profile in "${PROFILES[@]}"; do
     status="${RESULTS[$profile]}"
     if [ "$status" = "PASS" ]; then
-        echo "  $profile: PASS"
+        log_success "$profile: PASS"
     else
-        echo "  $profile: FAIL"
+        log_error "$profile: FAIL"
     fi
 done
 
 echo ""
 if [ $FAILED -eq 0 ]; then
-    echo "All tests passed!"
+    log_success "All tests passed!"
     exit 0
 else
-    echo "$FAILED profile(s) failed."
+    log_error "$FAILED profile(s) failed."
     exit 1
 fi

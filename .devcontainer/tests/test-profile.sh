@@ -25,19 +25,28 @@ WARNINGS_FOUND=0
 
 if [ -z "$PROFILE" ]; then
     echo "Usage: $0 <profile-name>"
-    echo "Available profiles: claude-code, claude-code-standard, opencode, both-agents, codex, all-agents"
+    echo "Available profiles: ${DEVCONTAINER_PROFILES[*]}"
+    exit 1
+fi
+
+# Validate profile using library function
+if ! validate_profile "$PROFILE"; then
     exit 1
 fi
 
 PROFILE_DIR="$PROJECT_ROOT/.devcontainer/$PROFILE"
 if [ ! -d "$PROFILE_DIR" ]; then
-    echo "Error: Profile directory not found: $PROFILE_DIR"
+    log_error "Profile directory not found: $PROFILE_DIR"
     exit 1
 fi
 
 cleanup() {
     echo "Cleaning up containers with label $LABEL_NAME=$PROFILE..."
     docker ps -aq --filter "label=$LABEL_NAME=$PROFILE" | xargs -r docker rm -f 2>/dev/null || true
+
+    # Clean up PGID files to prevent stale state for next test
+    rm -f "$PROJECT_ROOT/.mkdocs.pgid" "$PROJECT_ROOT/.mkdocs.log" 2>/dev/null || true
+    rm -f "$PROJECT_ROOT/sandbox/raccoon-rocket-lab/.webapp.pgid" "$PROJECT_ROOT/sandbox/raccoon-rocket-lab/.webapp.log" 2>/dev/null || true
 
     echo ""
     echo "=========================================="
@@ -65,6 +74,11 @@ echo "=========================================="
 echo "Testing profile: $PROFILE"
 echo "=========================================="
 echo ""
+
+# Clean up stale PGID files from previous runs (host filesystem is bind-mounted)
+echo "Cleaning up stale state files..."
+rm -f "$PROJECT_ROOT/.mkdocs.pgid" "$PROJECT_ROOT/.mkdocs.log" 2>/dev/null || true
+rm -f "$PROJECT_ROOT/sandbox/raccoon-rocket-lab/.webapp.pgid" "$PROJECT_ROOT/sandbox/raccoon-rocket-lab/.webapp.log" 2>/dev/null || true
 
 echo "[1/9] Building devcontainer..."
 devcontainer up \
