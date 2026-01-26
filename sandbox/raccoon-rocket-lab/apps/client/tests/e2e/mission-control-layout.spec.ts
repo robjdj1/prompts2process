@@ -111,7 +111,7 @@ test.describe("Mission Control Layout", () => {
   test("rocket preview does not overflow observation window", async ({ page }) => {
     await page.goto("/");
 
-    const rocket = page.getByRole("img", { name: /rocket preview/i });
+    const rocket = page.getByRole("img", { name: /rocket on launch pad/i });
     const rocketBox = await rocket.boundingBox();
 
     const window = page.getByRole("region", { name: /observation window/i });
