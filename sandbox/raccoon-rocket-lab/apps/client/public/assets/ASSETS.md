@@ -32,15 +32,16 @@ All assets generated using **nano banana pro** (Gemini 3 Pro Image) with charact
 
 | File | Usage | Description |
 |------|-------|-------------|
-| `mission-control.jpeg` | Mission control environment background | Full room view with observation window, control console, props (bulletin board, fire extinguisher, clock, coffee mug, swivel chair) |
+| `mission-control-2.jpeg` | Mission control environment background | Full room view with raccoon engineer at console, observation window, control console, props (bulletin board, fire extinguisher, clock, coffee mug, swivel chair) |
 
-**Dimensions:** ~700x400px
+**Dimensions:** ~1200x700px
 
 **Format:** JPEG
 
 **Key Features:**
+- Raccoon engineer character integrated into scene (no separate overlay needed)
 - Large observation window showing sky, clouds, distant launch pad
-- Control console with monitors showing "STANDBY" and "00:00"
+- Control console with monitors
 - Whimsical adventure game aesthetic
 - Warm, inviting lighting
 
@@ -74,8 +75,8 @@ const raccoonSprites = {
   error: '/assets/raccoon/error.jpeg',
 };
 
-// Background
-const background = '/assets/backgrounds/mission-control.jpeg';
+// Background (combined with raccoon character)
+const background = '/assets/backgrounds/mission-control-2.jpeg';
 ```
 
 ## Attribution

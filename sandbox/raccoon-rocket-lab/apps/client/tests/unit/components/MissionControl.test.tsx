@@ -30,7 +30,7 @@ const defaultFlight = {
 
 describe("MissionControl", () => {
   describe("REQ-2: Mission Control Environment Structure", () => {
-    test("renders mission control with observation window and raccoon character", () => {
+    test("renders mission control with observation window", () => {
       render(
         <MissionControl currentDesign={defaultDesign} flight={defaultFlight} onReset={vi.fn()} />,
         { wrapper },
@@ -38,31 +38,9 @@ describe("MissionControl", () => {
 
       const missionControl = screen.getByRole("region", { name: /mission control/i });
       const observationWindow = screen.getByRole("region", { name: /observation window/i });
-      const raccoonCharacter = screen.getByRole("img", { name: /raccoon/i });
 
       expect(missionControl).toBeInTheDocument();
       expect(observationWindow).toBeInTheDocument();
-      expect(raccoonCharacter).toBeInTheDocument();
-    });
-
-    test("raccoon character uses correct asset", () => {
-      render(
-        <MissionControl currentDesign={defaultDesign} flight={defaultFlight} onReset={vi.fn()} />,
-        { wrapper },
-      );
-
-      const raccoonCharacter = screen.getByRole("img", { name: /raccoon/i });
-      expect(raccoonCharacter).toHaveAttribute("src", "/assets/raccoon/idle.jpeg");
-    });
-
-    test("raccoon alt text describes positioning at console", () => {
-      render(
-        <MissionControl currentDesign={defaultDesign} flight={defaultFlight} onReset={vi.fn()} />,
-        { wrapper },
-      );
-
-      const raccoonCharacter = screen.getByRole("img", { name: /control console/i });
-      expect(raccoonCharacter).toBeInTheDocument();
     });
   });
 });

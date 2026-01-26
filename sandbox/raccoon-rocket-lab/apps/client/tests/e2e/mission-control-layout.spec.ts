@@ -39,33 +39,6 @@ test.describe("Leaderboard in Mission Control", () => {
 });
 
 test.describe("Mission Control Layout", () => {
-  test("observation window and raccoon do not overlap", async ({ page }) => {
-    await page.goto("/");
-
-    const observationWindow = page.getByRole("region", { name: /observation window/i });
-    const raccoon = page.getByRole("img", { name: /raccoon/i });
-
-    const windowBox = await observationWindow.boundingBox();
-    const raccoonBox = await raccoon.boundingBox();
-
-    expect(windowBox).not.toBeNull();
-    expect(raccoonBox).not.toBeNull();
-
-    if (windowBox && raccoonBox) {
-      const overlap = !(
-        windowBox.y + windowBox.height <= raccoonBox.y ||
-        windowBox.y >= raccoonBox.y + raccoonBox.height ||
-        windowBox.x + windowBox.width <= raccoonBox.x ||
-        windowBox.x >= raccoonBox.x + raccoonBox.width
-      );
-
-      expect(overlap).toBe(false);
-
-      const gap = raccoonBox.y - (windowBox.y + windowBox.height);
-      expect(gap).toBeGreaterThanOrEqual(0);
-    }
-  });
-
   test("no scrolling in mission control panel", async ({ page }) => {
     await page.goto("/");
 
@@ -74,24 +47,6 @@ test.describe("Mission Control Layout", () => {
     const clientHeight = await missionControl.evaluate((el) => el.clientHeight);
 
     expect(scrollHeight).toBeLessThanOrEqual(clientHeight);
-  });
-
-  test("raccoon takes bottom half of viewport", async ({ page }) => {
-    await page.goto("/");
-
-    const raccoon = page.getByRole("img", { name: /raccoon/i });
-    const raccoonBox = await raccoon.boundingBox();
-    const viewportSize = page.viewportSize();
-
-    expect(raccoonBox).not.toBeNull();
-    expect(viewportSize).not.toBeNull();
-
-    if (raccoonBox && viewportSize) {
-      const raccoonCenterY = raccoonBox.y + raccoonBox.height / 2;
-      const viewportHalfY = viewportSize.height / 2;
-
-      expect(raccoonCenterY).toBeGreaterThan(viewportHalfY);
-    }
   });
 
   test("observation window takes top half of viewport", async ({ page }) => {
@@ -151,30 +106,6 @@ test.describe("Mission Control Layout", () => {
     const bodyClientHeight = await body.evaluate((el) => el.clientHeight);
 
     expect(bodyScrollHeight).toBeLessThanOrEqual(bodyClientHeight + 1);
-  });
-
-  test("raccoon image does not overflow container", async ({ page }) => {
-    await page.goto("/");
-
-    const raccoon = page.getByRole("img", { name: /raccoon/i });
-    const raccoonBox = await raccoon.boundingBox();
-
-    const missionControl = page.getByRole("region", { name: /mission control/i });
-    const missionControlBox = await missionControl.boundingBox();
-
-    expect(raccoonBox).not.toBeNull();
-    expect(missionControlBox).not.toBeNull();
-
-    if (raccoonBox && missionControlBox) {
-      expect(raccoonBox.y).toBeGreaterThanOrEqual(missionControlBox.y);
-      expect(raccoonBox.x).toBeGreaterThanOrEqual(missionControlBox.x);
-      expect(raccoonBox.y + raccoonBox.height).toBeLessThanOrEqual(
-        missionControlBox.y + missionControlBox.height + 1,
-      );
-      expect(raccoonBox.x + raccoonBox.width).toBeLessThanOrEqual(
-        missionControlBox.x + missionControlBox.width + 1,
-      );
-    }
   });
 
   test("rocket preview does not overflow observation window", async ({ page }) => {

@@ -5,7 +5,6 @@ import { Leaderboard } from "../Leaderboard";
 import { Scoreboard } from "../Scoreboard";
 import styles from "./MissionControl.module.css";
 import { ObservationWindow } from "./ObservationWindow";
-import { RaccoonCharacter } from "./RaccoonCharacter";
 
 type FlightPhase = "idle" | "countdown" | "flight" | "landed";
 
@@ -51,7 +50,6 @@ export function MissionControl({ currentDesign, flight, onReset }: MissionContro
   return (
     <section aria-label="Mission Control" className={styles.missionControlEnvironment}>
       <ObservationWindow design={currentDesign} flight={flight} />
-      <RaccoonCharacter />
       <div className={styles.leaderboardContainer}>
         <Leaderboard limit={5} />
       </div>

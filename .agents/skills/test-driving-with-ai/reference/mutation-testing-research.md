@@ -159,8 +159,6 @@ Start conservative, tighten over time:
 | Established | 70% (reasonable target) |
 | Mature/Critical | 80%+ (high-assurance systems) |
 
-For security-critical code, consider 90%+ thresholds with manual review of all surviving mutants.
-
 ---
 
 ## Tools
