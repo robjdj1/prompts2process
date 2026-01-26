@@ -66,11 +66,16 @@ for agent in $AGENTS; do
 done
 
 # Stage 3: Firewall Tools (secure profile only)
+# Note: iptables/ipset require kernel capabilities to execute, so we only verify
+# the binaries exist. Actual firewall functionality requires --cap-add=NET_ADMIN
+# at container runtime.
 echo "=== Stage 3: Firewall Tools ==="
 if [[ "$HAS_FIREWALL" == "true" ]]; then
-    docker run --rm "$IMAGE" iptables --version
-    docker run --rm "$IMAGE" ipset --version
-    docker run --rm "$IMAGE" bash -c '[ -x /usr/local/bin/init-firewall.sh ]'
+    docker run --rm "$IMAGE" bash -c '
+        which iptables && echo "iptables: $(iptables --version)" &&
+        which ipset && echo "ipset: installed (requires kernel for --version)" &&
+        [ -x /usr/local/bin/init-firewall.sh ] && echo "init-firewall.sh: executable"
+    '
 else
     echo "Skipped (not a secure profile)"
 fi
