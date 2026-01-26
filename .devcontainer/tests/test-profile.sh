@@ -25,7 +25,7 @@ WARNINGS_FOUND=0
 
 if [ -z "$PROFILE" ]; then
     echo "Usage: $0 <profile-name>"
-    echo "Available profiles: claude-code, claude-code-standard, opencode, both-agents"
+    echo "Available profiles: claude-code, claude-code-standard, opencode, both-agents, codex, all-agents"
     exit 1
 fi
 
@@ -341,6 +341,7 @@ devcontainer exec \
         # Determine which agents to test based on profile
         TEST_CLAUDE=false
         TEST_OPENCODE=false
+        TEST_CODEX=false
         case "$PROFILE" in
             claude-code|claude-code-standard)
                 TEST_CLAUDE=true
@@ -351,6 +352,14 @@ devcontainer exec \
             both-agents)
                 TEST_CLAUDE=true
                 TEST_OPENCODE=true
+                ;;
+            codex)
+                TEST_CODEX=true
+                ;;
+            all-agents)
+                TEST_CLAUDE=true
+                TEST_OPENCODE=true
+                TEST_CODEX=true
                 ;;
         esac
 
@@ -440,8 +449,70 @@ devcontainer exec \
             return 0
         }
 
+        # Function to test Codex authentication
+        test_codex_auth() {
+            echo "  Testing Codex authentication..."
+
+            # Mount verification
+            if [ -d ~/.codex ]; then
+                echo "    PASS: ~/.codex mounted"
+            else
+                echo "    WARNING: ~/.codex not mounted"
+                return 1
+            fi
+
+            # Credential file validation
+            if [ -f ~/.codex/auth.json ]; then
+                if jq empty ~/.codex/auth.json 2>/dev/null; then
+                    echo "    PASS: Credentials valid JSON"
+                else
+                    echo "    ERROR: Credentials malformed JSON"
+                    echo "    Run '\''codex login'\'' to re-authenticate"
+                    return 2
+                fi
+            else
+                echo "    WARNING: Credentials not found"
+                echo "    Run '\''codex login'\'' to authenticate with OpenAI"
+                return 1
+            fi
+
+            # Runtime testing
+            if timeout 5s codex --version > /dev/null 2>&1; then
+                CODEX_VERSION=$(codex --version 2>/dev/null || echo "unknown")
+                echo "    PASS: Codex CLI functional ($CODEX_VERSION)"
+            else
+                echo "    WARNING: Codex CLI not responding"
+                return 1
+            fi
+
+            return 0
+        }
+
         # Run tests based on profile
-        if [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ]; then
+        if [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ] && [ "$TEST_CODEX" = true ]; then
+            # All three agents - run in parallel
+            (test_claude_auth; echo $? > /tmp/claude_result) &
+            CLAUDE_PID=$!
+            (test_opencode_auth; echo $? > /tmp/opencode_result) &
+            OPENCODE_PID=$!
+            (test_codex_auth; echo $? > /tmp/codex_result) &
+            CODEX_PID=$!
+
+            wait $CLAUDE_PID $OPENCODE_PID $CODEX_PID
+
+            CLAUDE_RESULT=$(cat /tmp/claude_result 2>/dev/null || echo 1)
+            OPENCODE_RESULT=$(cat /tmp/opencode_result 2>/dev/null || echo 1)
+            CODEX_RESULT=$(cat /tmp/codex_result 2>/dev/null || echo 1)
+
+            [ "$CLAUDE_RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
+            [ "$CLAUDE_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
+            [ "$OPENCODE_RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
+            [ "$OPENCODE_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
+            [ "$CODEX_RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
+            [ "$CODEX_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
+
+            rm -f /tmp/claude_result /tmp/opencode_result /tmp/codex_result
+        elif [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ]; then
             # Both agents - run in parallel
             (test_claude_auth; echo $? > /tmp/claude_result) &
             CLAUDE_PID=$!
@@ -460,13 +531,18 @@ devcontainer exec \
 
             rm -f /tmp/claude_result /tmp/opencode_result
         elif [ "$TEST_CLAUDE" = true ]; then
-            test_claude_auth
-            RESULT=$?
+            test_claude_auth || RESULT=$?
+            RESULT=${RESULT:-0}
             [ "$RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
             [ "$RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
         elif [ "$TEST_OPENCODE" = true ]; then
-            test_opencode_auth
-            RESULT=$?
+            test_opencode_auth || RESULT=$?
+            RESULT=${RESULT:-0}
+            [ "$RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
+            [ "$RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
+        elif [ "$TEST_CODEX" = true ]; then
+            test_codex_auth || RESULT=$?
+            RESULT=${RESULT:-0}
             [ "$RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
             [ "$RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
         fi
@@ -506,6 +582,7 @@ else
             # Determine which agents to test
             TEST_CLAUDE=false
             TEST_OPENCODE=false
+            TEST_CODEX=false
             case "$PROFILE" in
                 claude-code|claude-code-standard)
                     TEST_CLAUDE=true
@@ -516,6 +593,14 @@ else
                 both-agents)
                     TEST_CLAUDE=true
                     TEST_OPENCODE=true
+                    ;;
+                codex)
+                    TEST_CODEX=true
+                    ;;
+                all-agents)
+                    TEST_CLAUDE=true
+                    TEST_OPENCODE=true
+                    TEST_CODEX=true
                     ;;
             esac
 
@@ -579,8 +664,60 @@ else
                 fi
             }
 
+            # Function to test Codex inference
+            test_codex_inference() {
+                echo "  Testing Codex inference..."
+
+                if [ ! -f ~/.codex/auth.json ]; then
+                    echo "    SKIP: No credentials found"
+                    return 1
+                fi
+
+                echo "    Running: codex exec \"Say hello world\""
+                RESPONSE=$(timeout 30s codex exec "Say hello world" 2>&1)
+                EXIT_CODE=$?
+
+                if [ $EXIT_CODE -eq 0 ]; then
+                    if echo "$RESPONSE" | grep -qi "hello"; then
+                        echo "    PASS: Inference successful"
+                        return 0
+                    else
+                        echo "    WARNING: Unexpected response"
+                        echo "    Response: $RESPONSE"
+                        return 1
+                    fi
+                else
+                    echo "    ERROR: Inference failed (exit code $EXIT_CODE)"
+                    echo "    Output: $RESPONSE"
+                    return 2
+                fi
+            }
+
             # Run tests based on profile
-            if [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ]; then
+            if [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ] && [ "$TEST_CODEX" = true ]; then
+                # All three agents - run in parallel
+                (test_claude_inference; echo $? > /tmp/claude_inf_result) &
+                CLAUDE_PID=$!
+                (test_opencode_inference; echo $? > /tmp/opencode_inf_result) &
+                OPENCODE_PID=$!
+                (test_codex_inference; echo $? > /tmp/codex_inf_result) &
+                CODEX_PID=$!
+
+                wait $CLAUDE_PID $OPENCODE_PID $CODEX_PID
+
+                CLAUDE_RESULT=$(cat /tmp/claude_inf_result 2>/dev/null || echo 1)
+                OPENCODE_RESULT=$(cat /tmp/opencode_inf_result 2>/dev/null || echo 1)
+                CODEX_RESULT=$(cat /tmp/codex_inf_result 2>/dev/null || echo 1)
+
+                [ "$CLAUDE_RESULT" -eq 1 ] && INFERENCE_WARNINGS=$((INFERENCE_WARNINGS + 1))
+                [ "$CLAUDE_RESULT" -eq 2 ] && INFERENCE_ERRORS=$((INFERENCE_ERRORS + 1))
+                [ "$OPENCODE_RESULT" -eq 1 ] && INFERENCE_WARNINGS=$((INFERENCE_WARNINGS + 1))
+                [ "$OPENCODE_RESULT" -eq 2 ] && INFERENCE_ERRORS=$((INFERENCE_ERRORS + 1))
+                [ "$CODEX_RESULT" -eq 1 ] && INFERENCE_WARNINGS=$((INFERENCE_WARNINGS + 1))
+                [ "$CODEX_RESULT" -eq 2 ] && INFERENCE_ERRORS=$((INFERENCE_ERRORS + 1))
+
+                rm -f /tmp/claude_inf_result /tmp/opencode_inf_result /tmp/codex_inf_result
+            elif [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ]; then
                 # Both agents - run in parallel
                 (test_claude_inference; echo $? > /tmp/claude_inf_result) &
                 CLAUDE_PID=$!
@@ -599,13 +736,18 @@ else
 
                 rm -f /tmp/claude_inf_result /tmp/opencode_inf_result
             elif [ "$TEST_CLAUDE" = true ]; then
-                test_claude_inference
-                RESULT=$?
+                test_claude_inference || RESULT=$?
+                RESULT=${RESULT:-0}
                 [ "$RESULT" -eq 1 ] && INFERENCE_WARNINGS=$((INFERENCE_WARNINGS + 1))
                 [ "$RESULT" -eq 2 ] && INFERENCE_ERRORS=$((INFERENCE_ERRORS + 1))
             elif [ "$TEST_OPENCODE" = true ]; then
-                test_opencode_inference
-                RESULT=$?
+                test_opencode_inference || RESULT=$?
+                RESULT=${RESULT:-0}
+                [ "$RESULT" -eq 1 ] && INFERENCE_WARNINGS=$((INFERENCE_WARNINGS + 1))
+                [ "$RESULT" -eq 2 ] && INFERENCE_ERRORS=$((INFERENCE_ERRORS + 1))
+            elif [ "$TEST_CODEX" = true ]; then
+                test_codex_inference || RESULT=$?
+                RESULT=${RESULT:-0}
                 [ "$RESULT" -eq 1 ] && INFERENCE_WARNINGS=$((INFERENCE_WARNINGS + 1))
                 [ "$RESULT" -eq 2 ] && INFERENCE_ERRORS=$((INFERENCE_ERRORS + 1))
             fi

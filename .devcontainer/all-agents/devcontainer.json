@@ -1,0 +1,41 @@
+{
+  "name": "All Agents (Workshop)",
+  "initializeCommand": "mkdir -p ~/.claude-devcontainer ~/.config/opencode ~/.local/share/opencode ~/.codex",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "args": {
+      "INSTALL_CLAUDE_CODE": "true",
+      "INSTALL_OPENCODE": "true",
+      "INSTALL_CODEX": "true"
+    }
+  },
+  "mounts": [
+    "source=${localEnv:HOME}/.claude-devcontainer,target=/home/vscode/.claude,type=bind",
+    "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind",
+    "source=${localEnv:HOME}/.local/share/opencode,target=/home/vscode/.local/share/opencode,type=bind",
+    "source=${localEnv:HOME}/.codex,target=/home/vscode/.codex,type=bind"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "CODEX_HOME": "/home/vscode/.codex"
+  },
+  "forwardPorts": [35800, 35806],
+  "postCreateCommand": "bash .devcontainer/all-agents/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      },
+      "extensions": [
+        "ms-vscode-remote.remote-containers",
+        "github.copilot",
+        "ms-python.python",
+        "openai.chatgpt"
+      ]
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  }
+}

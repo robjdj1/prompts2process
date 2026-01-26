@@ -7,7 +7,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 check_prerequisites
-PROFILES=("claude-code" "claude-code-standard" "opencode" "both-agents")
+PROFILES=("claude-code" "claude-code-standard" "opencode" "both-agents" "codex" "all-agents")
 
 # Support parallel execution (set PARALLEL=1 to enable)
 PARALLEL="${PARALLEL:-0}"

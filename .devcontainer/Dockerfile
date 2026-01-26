@@ -5,6 +5,7 @@ FROM mcr.microsoft.com/devcontainers/base:bookworm
 
 ARG INSTALL_CLAUDE_CODE=false
 ARG INSTALL_OPENCODE=false
+ARG INSTALL_CODEX=false
 
 # Install Node.js 22
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
@@ -32,6 +33,11 @@ RUN apt-get update && apt-get install -y \
 
 # Set up Python 3.12 as default via uv (for root)
 RUN uv python install 3.12
+
+# Install Codex if requested (as root, before switching to vscode user)
+RUN if [ "$INSTALL_CODEX" = "true" ]; then \
+    npm install -g @openai/codex; \
+    fi
 
 USER vscode
 
