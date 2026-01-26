@@ -152,8 +152,7 @@ test-devcontainer-profiles:
 
     # Stage 4: Project Dependencies
     - echo "=== Stage 4: Project Dependencies ==="
-    - docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace
-        devcontainer-$PROFILE bash -c "uv sync --frozen && uv run mkdocs build"
+    - docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace devcontainer-$PROFILE bash -c 'uv sync --frozen && uv run mkdocs build'
 
     # Stage 5: Docs Lifecycle
     - echo "=== Stage 5: Docs Lifecycle ==="
