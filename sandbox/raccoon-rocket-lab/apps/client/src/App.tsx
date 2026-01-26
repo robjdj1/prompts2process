@@ -94,7 +94,7 @@ export default function App() {
     <div className={styles.appContainer}>
       <div className={styles.splitViewport}>
         <aside className={styles.configPanel}>
-          <h1>Raccoon Rocket Lab</h1>
+          <h1 className={styles.configTitle}>Raccoon Rocket Lab</h1>
           <RocketDesigner
             onLaunch={handleLaunch}
             onDesignChange={handleDesignChange}

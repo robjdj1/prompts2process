@@ -21,33 +21,37 @@ describe("StabilityIndicator", () => {
   });
 
   describe("each rating has distinct visual indicator", () => {
-    test("all three ratings have different background colors", () => {
+    test("all three ratings have different styling classes", () => {
       const { rerender } = render(<StabilityIndicator rating="unstable" />);
-      const unstableStyle = window.getComputedStyle(
-        screen.getByTestId("stability-indicator"),
-      ).backgroundColor;
+      const unstableClass = screen.getByTestId("stability-indicator").className;
 
       rerender(<StabilityIndicator rating="stable" />);
-      const stableStyle = window.getComputedStyle(
-        screen.getByTestId("stability-indicator"),
-      ).backgroundColor;
+      const stableClass = screen.getByTestId("stability-indicator").className;
 
       rerender(<StabilityIndicator rating="overstable" />);
-      const overstableStyle = window.getComputedStyle(
-        screen.getByTestId("stability-indicator"),
-      ).backgroundColor;
+      const overstableClass = screen.getByTestId("stability-indicator").className;
 
-      expect(unstableStyle).not.toBe(stableStyle);
-      expect(stableStyle).not.toBe(overstableStyle);
-      expect(unstableStyle).not.toBe(overstableStyle);
+      expect(unstableClass).not.toBe(stableClass);
+      expect(stableClass).not.toBe(overstableClass);
+      expect(unstableClass).not.toBe(overstableClass);
     });
 
-    test("indicator has a visible background color", () => {
+    test("unstable rating applies unstable styling class", () => {
+      render(<StabilityIndicator rating="unstable" />);
+      const indicator = screen.getByTestId("stability-indicator");
+      expect(indicator.className).toMatch(/indicatorUnstable/);
+    });
+
+    test("stable rating applies stable styling class", () => {
       render(<StabilityIndicator rating="stable" />);
       const indicator = screen.getByTestId("stability-indicator");
-      const style = window.getComputedStyle(indicator);
-      expect(style.backgroundColor).not.toBe("");
-      expect(style.backgroundColor).not.toBe("transparent");
+      expect(indicator.className).toMatch(/indicatorStable/);
+    });
+
+    test("overstable rating applies overstable styling class", () => {
+      render(<StabilityIndicator rating="overstable" />);
+      const indicator = screen.getByTestId("stability-indicator");
+      expect(indicator.className).toMatch(/indicatorOverstable/);
     });
   });
 

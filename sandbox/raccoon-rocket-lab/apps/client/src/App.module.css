@@ -17,10 +17,36 @@
 
 .configPanel {
   width: 40%;
-  padding: var(--spacing-lg, 2rem);
+  padding: var(--spacing-lg);
   overflow-y: auto;
-  background-color: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(4px);
+  background: linear-gradient(
+    135deg,
+    rgba(32, 178, 170, 0.85),
+    rgba(0, 139, 139, 0.85),
+    rgba(0, 102, 102, 0.85)
+  );
+  backdrop-filter: blur(8px);
+  border: var(--border-medium) solid;
+  border-color:
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow)
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 2px 2px 4px var(--color-bevel-highlight),
+    inset -2px -2px 4px var(--color-bevel-shadow),
+    4px 4px 8px rgba(0, 0, 0, 0.3);
+  margin: var(--spacing-md);
+}
+
+.configTitle {
+  color: var(--color-text-light);
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  margin-bottom: var(--spacing-md);
+  text-align: center;
 }
 
 .missionControlPanel {

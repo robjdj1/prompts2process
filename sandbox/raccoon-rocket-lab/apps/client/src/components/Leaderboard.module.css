@@ -1,0 +1,116 @@
+.container {
+  background: linear-gradient(
+    135deg,
+    rgba(32, 178, 170, 0.85),
+    rgba(0, 139, 139, 0.85),
+    rgba(0, 102, 102, 0.85)
+  );
+  backdrop-filter: blur(8px);
+  border: var(--border-medium) solid;
+  border-color:
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow)
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 2px 2px 4px var(--color-bevel-highlight),
+    inset -2px -2px 4px var(--color-bevel-shadow),
+    4px 4px 8px rgba(0, 0, 0, 0.3);
+  color: var(--color-text-light);
+  padding: var(--spacing-lg);
+  min-width: 350px;
+  max-width: 500px;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-accent-amber);
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  border-bottom: 2px solid var(--color-frame-dark);
+}
+
+.headerCell {
+  text-align: left;
+  padding: var(--spacing-sm);
+  color: var(--color-text-light);
+  font-size: 0.875rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.headerCellRight {
+  text-align: right;
+  padding: var(--spacing-sm);
+  color: var(--color-text-light);
+  font-size: 0.875rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.bodyRow {
+  border-bottom: 1px solid var(--color-frame-dark);
+}
+
+.bodyRow:last-child {
+  border-bottom: none;
+}
+
+.rankCell {
+  padding: 0.75rem var(--spacing-sm);
+  font-weight: 700;
+  color: var(--color-accent-amber);
+  width: 2rem;
+}
+
+.nameCell {
+  padding: 0.75rem var(--spacing-sm);
+  color: var(--color-text-light);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.altitudeCell {
+  padding: 0.75rem var(--spacing-sm);
+  color: var(--color-text-light);
+}
+
+.scoreCell {
+  padding: 0.75rem var(--spacing-sm);
+  font-weight: 700;
+  color: var(--color-accent-green);
+  text-align: right;
+}
+
+.emptyState {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-light);
+  opacity: 0.8;
+}
+
+.loadingState {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-light);
+  opacity: 0.8;
+}
+
+.errorState {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--color-accent-red);
+}

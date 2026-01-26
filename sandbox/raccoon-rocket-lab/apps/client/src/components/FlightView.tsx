@@ -1,5 +1,6 @@
 import type { Position, RocketDesignInput } from "@raccoon-rocket-lab/shared";
 import { useEffect, useRef } from "react";
+import styles from "./FlightView.module.css";
 
 type VisualPhase =
   | "powered-ascent"
@@ -219,10 +220,7 @@ export function FlightView({
       height={CANVAS_HEIGHT}
       role="img"
       aria-label="Rocket flight animation"
-      style={{
-        border: "2px solid #333",
-        borderRadius: "8px",
-      }}
+      className={styles.canvas}
     />
   );
 }

@@ -34,24 +34,27 @@ describe("ToggleButton", () => {
   });
 
   describe("selected state styling", () => {
-    test("applies selected styling when isSelected is true", () => {
+    test("applies selected styling class when isSelected is true", () => {
       render(<ToggleButton {...defaultProps} isSelected={true} />);
       const button = screen.getByRole("button");
-      const styles = window.getComputedStyle(button);
-      expect(styles.backgroundColor).toMatch(
-        /rgb\(59,\s*130,\s*246\)|rgb\(37,\s*99,\s*235\)|#3b82f6|#2563eb|blue/i,
-      );
-      expect(styles.color).toMatch(/rgb\(255,\s*255,\s*255\)|#ffffff|#fff|white/i);
+      expect(button.className).toMatch(/buttonSelected/);
     });
 
-    test("applies unselected styling when isSelected is false", () => {
+    test("applies unselected styling class when isSelected is false", () => {
       render(<ToggleButton {...defaultProps} isSelected={false} />);
       const button = screen.getByRole("button");
-      const styles = window.getComputedStyle(button);
-      expect(styles.backgroundColor).toMatch(
-        /rgb\(229,\s*231,\s*235\)|rgb\(209,\s*213,\s*219\)|#e5e7eb|#d1d5db|gray|grey/i,
-      );
-      expect(styles.color).toMatch(/rgb\(0,\s*0,\s*0\)|#000000|#000|black/i);
+      expect(button.className).toMatch(/button[^S]/);
+      expect(button.className).not.toMatch(/buttonSelected/);
+    });
+
+    test("selected and unselected buttons have different styling classes", () => {
+      const { rerender } = render(<ToggleButton {...defaultProps} isSelected={true} />);
+      const selectedClass = screen.getByRole("button").className;
+
+      rerender(<ToggleButton {...defaultProps} isSelected={false} />);
+      const unselectedClass = screen.getByRole("button").className;
+
+      expect(selectedClass).not.toBe(unselectedClass);
     });
   });
 
@@ -120,25 +123,17 @@ describe("ToggleButton", () => {
   });
 
   describe("combined states", () => {
-    test("selected and disabled button displays selected styling and is disabled", () => {
+    test("selected and disabled button has selected styling class and is disabled", () => {
       render(<ToggleButton {...defaultProps} isSelected={true} disabled={true} />);
       const button = screen.getByRole("button");
-      const styles = window.getComputedStyle(button);
-      expect(styles.backgroundColor).toMatch(
-        /rgb\(59,\s*130,\s*246\)|rgb\(37,\s*99,\s*235\)|#3b82f6|#2563eb|blue/i,
-      );
-      expect(styles.color).toMatch(/rgb\(255,\s*255,\s*255\)|#ffffff|#fff|white/i);
+      expect(button.className).toMatch(/buttonSelected/);
       expect(button).toBeDisabled();
     });
 
-    test("unselected and disabled button displays unselected styling and is disabled", () => {
+    test("unselected and disabled button has unselected styling class and is disabled", () => {
       render(<ToggleButton {...defaultProps} isSelected={false} disabled={true} />);
       const button = screen.getByRole("button");
-      const styles = window.getComputedStyle(button);
-      expect(styles.backgroundColor).toMatch(
-        /rgb\(229,\s*231,\s*235\)|rgb\(209,\s*213,\s*219\)|#e5e7eb|#d1d5db|gray|grey/i,
-      );
-      expect(styles.color).toMatch(/rgb\(0,\s*0,\s*0\)|#000000|#000|black/i);
+      expect(button.className).not.toMatch(/buttonSelected/);
       expect(button).toBeDisabled();
     });
 

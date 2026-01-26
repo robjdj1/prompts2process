@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useRocketDesign } from "../hooks/useRocketDesign";
 import { calculateStabilityMargin, getStabilityRating } from "../lib/stability";
 import { ParameterSlider } from "./ParameterSlider";
+import styles from "./RocketDesigner.module.css";
 import { StabilityIndicator } from "./StabilityIndicator";
 import { ToggleButton } from "./ToggleButton";
 
@@ -32,8 +33,8 @@ export function RocketDesigner({
   }, [design, onDesignChange]);
 
   return (
-    <div style={{ padding: "1rem" }}>
-      <h2 style={{ marginBottom: "1rem" }}>Design Parameters</h2>
+    <div className={styles.container}>
+      <h2 className={styles.title}>Design Parameters</h2>
 
       <ParameterSlider
         label="Fin Size"
@@ -46,9 +47,9 @@ export function RocketDesigner({
         disabled={isFlightInProgress}
       />
 
-      <div style={{ marginBottom: "1rem" }}>
-        <div style={{ display: "block", marginBottom: "0.25rem" }}>Fin Count</div>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+      <div className={styles.fieldGroup}>
+        <div className={styles.fieldLabel}>Fin Count</div>
+        <div className={styles.buttonRow}>
           <ToggleButton
             isSelected={design.finCount === 3}
             onClick={() => updateDesign({ finCount: 3 })}
@@ -77,9 +78,9 @@ export function RocketDesigner({
         disabled={isFlightInProgress}
       />
 
-      <div style={{ marginBottom: "1rem" }}>
-        <div style={{ display: "block", marginBottom: "0.25rem" }}>Nose Cone</div>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+      <div className={styles.fieldGroup}>
+        <div className={styles.fieldLabel}>Nose Cone</div>
+        <div className={styles.buttonRow}>
           {(["pointed", "rounded", "blunt"] as const).map((type) => (
             <ToggleButton
               key={type}
@@ -115,25 +116,19 @@ export function RocketDesigner({
         disabled={isFlightInProgress}
       />
 
-      <div style={{ marginTop: "1.5rem" }}>
+      <div className={styles.actionSection}>
         <StabilityIndicator rating={stabilityRating} />
-        <p style={{ fontSize: "0.875rem", color: "#6b7280", marginTop: "0.5rem" }}>
+        <p className={styles.stabilityText}>
           Stability Margin: {stabilityMargin.toFixed(2)}
         </p>
       </div>
 
-      <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
+      <div className={styles.actionButtons}>
         <button
           type="button"
           onClick={resetDesign}
           disabled={isFlightInProgress}
-          style={{
-            padding: "0.75rem 1.5rem",
-            backgroundColor: "#6b7280",
-            color: "white",
-            border: "none",
-            borderRadius: "0.25rem",
-          }}
+          className={styles.resetButton}
         >
           Reset
         </button>
@@ -141,13 +136,7 @@ export function RocketDesigner({
           type="button"
           disabled={!canLaunch || isFlightInProgress}
           onClick={() => onLaunch?.(design)}
-          style={{
-            padding: "0.75rem 1.5rem",
-            backgroundColor: canLaunch && !isFlightInProgress ? "#22c55e" : "#9ca3af",
-            color: "white",
-            border: "none",
-            borderRadius: "0.25rem",
-          }}
+          className={canLaunch && !isFlightInProgress ? styles.launchButton : styles.launchButtonDisabled}
         >
           Launch
         </button>

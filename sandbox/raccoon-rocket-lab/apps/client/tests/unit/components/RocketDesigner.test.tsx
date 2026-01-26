@@ -86,19 +86,20 @@ describe("RocketDesigner", () => {
       expect(indicator).toHaveTextContent("Stable");
     });
 
-    test("unstable config shows unstable indicator with different color", () => {
+    test("unstable config shows unstable indicator with different styling", () => {
       render(<RocketDesigner />);
       const stableIndicator = screen.getByTestId("stability-indicator");
-      const stableColor = getComputedStyle(stableIndicator).backgroundColor;
+      const stableClass = stableIndicator.className;
 
       fireEvent.change(screen.getByLabelText("Fin Size"), { target: { value: "1" } });
       fireEvent.change(screen.getByLabelText("Body Diameter"), { target: { value: "5" } });
 
       const unstableIndicator = screen.getByTestId("stability-indicator");
-      const unstableColor = getComputedStyle(unstableIndicator).backgroundColor;
+      const unstableClass = unstableIndicator.className;
 
       expect(unstableIndicator).toHaveTextContent("Unstable");
-      expect(unstableColor).not.toBe(stableColor);
+      expect(unstableClass).not.toBe(stableClass);
+      expect(unstableClass).toMatch(/indicatorUnstable/);
     });
   });
 

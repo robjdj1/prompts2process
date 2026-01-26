@@ -1,4 +1,5 @@
 import { useId } from "react";
+import styles from "./ParameterSlider.module.css";
 
 interface ParameterSliderProps {
   label: string;
@@ -24,12 +25,12 @@ export function ParameterSlider({
   const id = useId();
 
   return (
-    <div style={{ marginBottom: "1rem" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
-        <label id={id} htmlFor={`${id}-input`}>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <label id={id} htmlFor={`${id}-input`} className={styles.label}>
           {label}
         </label>
-        <span>
+        <span className={styles.value}>
           {value} {unit}
         </span>
       </div>
@@ -42,7 +43,7 @@ export function ParameterSlider({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-labelledby={id}
-        style={{ width: "100%" }}
+        className={styles.slider}
         disabled={disabled}
       />
     </div>

@@ -1,3 +1,5 @@
+import styles from "./ToggleButton.module.css";
+
 interface ToggleButtonProps {
   children: React.ReactNode;
   isSelected: boolean;
@@ -11,18 +13,15 @@ export function ToggleButton({
   onClick,
   disabled = false,
 }: ToggleButtonProps) {
+  const buttonClass = isSelected ? styles.buttonSelected : styles.button;
+  const disabledClass = disabled ? styles.buttonDisabled : "";
+
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      style={{
-        padding: "0.5rem 1rem",
-        backgroundColor: isSelected ? "#3b82f6" : "#e5e7eb",
-        color: isSelected ? "white" : "black",
-        border: "none",
-        borderRadius: "0.25rem",
-      }}
+      className={`${buttonClass} ${disabledClass}`}
     >
       {children}
     </button>

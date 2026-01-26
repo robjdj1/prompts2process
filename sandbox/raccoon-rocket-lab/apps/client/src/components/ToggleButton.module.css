@@ -1,0 +1,70 @@
+.button {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-frame-light);
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-frame-light),
+    var(--color-frame-metal)
+  );
+  color: var(--color-text-light);
+  border: var(--border-thin) solid;
+  border-color:
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow)
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 1px 1px 2px var(--color-bevel-highlight),
+    2px 2px 4px rgba(0, 0, 0, 0.3);
+  font-weight: 600;
+  font-size: 0.875rem;
+  min-width: 60px;
+}
+
+.button:hover:not(:disabled) {
+  background: linear-gradient(
+    to bottom,
+    var(--color-frame-metal-light),
+    var(--color-frame-light)
+  );
+}
+
+.button:active:not(:disabled) {
+  border-color:
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight)
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow);
+  box-shadow:
+    inset 2px 2px 4px var(--color-bevel-shadow),
+    inset -1px -1px 2px var(--color-bevel-highlight);
+}
+
+.buttonSelected {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-accent-blue);
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-accent-blue),
+    #2563eb
+  );
+  color: var(--color-text-light);
+  border: var(--border-thin) solid;
+  border-color:
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight)
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 2px 2px 4px var(--color-bevel-shadow),
+    inset -1px -1px 2px var(--color-bevel-highlight);
+  font-weight: 600;
+  font-size: 0.875rem;
+  min-width: 60px;
+}
+
+.buttonDisabled {
+  opacity: 0.5;
+}

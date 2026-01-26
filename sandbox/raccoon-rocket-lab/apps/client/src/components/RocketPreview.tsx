@@ -1,4 +1,5 @@
 import type { NoseCone, RocketDesignInput } from "@raccoon-rocket-lab/shared";
+import styles from "./RocketPreview.module.css";
 
 interface RocketPreviewProps {
   design: RocketDesignInput;
@@ -63,15 +64,7 @@ export function RocketPreview({ design }: RocketPreviewProps) {
   return (
     <svg
       viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-      style={{
-        border: "1px solid #e5e7eb",
-        borderRadius: "0.5rem",
-        backgroundColor: "#f9fafb",
-        maxWidth: "100%",
-        maxHeight: "100%",
-        width: "auto",
-        height: "auto",
-      }}
+      className={styles.svg}
       role="img"
       aria-labelledby="rocket-preview-title"
     >

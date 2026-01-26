@@ -1,0 +1,33 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-overlay-dark);
+  z-index: 1000;
+}
+
+.countdownText {
+  font-size: 12rem;
+  font-weight: 700;
+  color: var(--color-text-light);
+  text-shadow:
+    0 0 20px rgba(255, 107, 53, 0.8),
+    0 0 40px rgba(255, 107, 53, 0.4);
+  font-family: monospace;
+}
+
+.launchText {
+  font-size: 8rem;
+  font-weight: 700;
+  color: var(--color-accent-orange);
+  text-shadow:
+    0 0 20px rgba(255, 107, 53, 0.8),
+    0 0 40px rgba(255, 107, 53, 0.4),
+    0 0 60px rgba(255, 107, 53, 0.2);
+  font-family: monospace;
+}
