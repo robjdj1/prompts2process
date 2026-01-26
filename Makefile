@@ -1,4 +1,4 @@
-.PHONY: install serve build clean web web-background web-down web-status
+.PHONY: install serve build clean test web web-background web-down web-status
 .PHONY: devcontainer-install-cli devcontainer-test devcontainer-test-all devcontainer-test-all-parallel
 
 WEBAPP_DIR := sandbox/raccoon-rocket-lab
@@ -16,6 +16,9 @@ build:
 
 clean:
 	rm -rf site/ public/
+
+test:
+	@$(MAKE) -C $(WEBAPP_DIR) test
 
 web web-background web-down web-status:
 	@$(MAKE) -C $(WEBAPP_DIR) $@

@@ -29,6 +29,20 @@ From here you will need to assess incrementally when to utilize your other subag
 - The sandbox application contains a react 19 client and bun/hono backend built with turborepo. It is intended to demonstrate agentic software engineering concepts in a contained environment.
 - The sandbox app contains relevant static analysis tooling such as Biome, Vitest, Playwright, Knip, and Stryker to demonstrate how agents can interact with and utilize such tools.
 - Use `make web` to start the sandbox app in development mode and `make web-down` to stop it.
+
+## Commands
+From repo root:
+- `make test` - run all sandbox tests
+- `make web` / `make web-down` - start/stop sandbox app
+- `make serve` - serve documentation locally
+- `make build` - build documentation
+
+From `sandbox/raccoon-rocket-lab/`:
+- `make mutation` - run Stryker mutation testing
+- `make deadcode` - run Knip dead code analysis
+- `bun run test` - run Vitest unit tests
+- `bun run lint` - run Biome linting
+
 ## Current State 
 - We are currently actively developing the content and tools in this repository. Some parts may be incomplete or in flux.  
 - We are actively developing the sandbox application. It contains basic functionality but is being ironed out. 

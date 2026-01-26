@@ -1,4 +1,4 @@
-.PHONY: web web-background web-down web-status mutation deadcode
+.PHONY: web web-background web-down web-status test mutation deadcode
 
 WEBAPP_PGID := .webapp.pgid
 
@@ -35,6 +35,10 @@ web-status:
 	else \
 		echo "Webapp not running"; \
 	fi
+
+test:
+	@echo "Running tests..."
+	@bun run test
 
 mutation:
 	@echo "Running mutation testing..."
