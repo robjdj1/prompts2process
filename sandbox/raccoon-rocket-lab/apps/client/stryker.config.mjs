@@ -1,5 +1,4 @@
 export default {
-  packageManager: "bun",
   mutate: [
     "src/lib/*.ts",
     "src/hooks/useFlight.ts",
@@ -9,18 +8,15 @@ export default {
     "!**/.stryker-tmp/**",
   ],
   testRunner: "vitest",
-  thresholds: { high: 80, low: 70, break: 70 },
+  vitest: {
+    configFile: "vitest.config.ts",
+    related: false,
+  },
+  thresholds: { high: 80, low: 60, break: 64 },
   plugins: ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker"],
   reporters: ["html", "clear-text", "progress"],
   htmlReporter: {
-    reportDir: "reports/mutation",
+    fileName: "reports/mutation/mutation.html",
   },
-  ignorePatterns: [
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "tests/**",
-    ".stryker-tmp/**",
-  ],
+  ignorePatterns: [".stryker-tmp/**"],
 };

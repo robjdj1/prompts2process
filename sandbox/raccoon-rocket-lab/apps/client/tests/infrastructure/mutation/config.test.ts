@@ -45,9 +45,11 @@ describe("Stryker Mutation Testing Configuration", () => {
   });
 
   describe("REQ-1.5: Package manager configuration", () => {
-    it("should specify bun as the package manager", async () => {
+    it("should not specify packageManager (Stryker only supports npm/yarn/pnpm)", async () => {
       const content = await readFile(configPath, "utf-8");
-      expect(content).toMatch(/packageManager\s*:\s*["']bun["']/);
+      // Stryker only supports npm, yarn, or pnpm as packageManager
+      // Bun is not supported, so we don't configure packageManager at all
+      expect(content).not.toMatch(/packageManager\s*:/);
     });
   });
 
@@ -75,18 +77,18 @@ describe("Stryker Mutation Testing Configuration", () => {
     });
   });
 
-  describe("REQ-1.8: Report output directory", () => {
-    it("should specify htmlReporter reportDir configuration", async () => {
+  describe("REQ-1.8: Report output file", () => {
+    it("should specify htmlReporter fileName configuration", async () => {
       const content = await readFile(configPath, "utf-8");
       expect(content).toMatch(/htmlReporter\s*:/);
-      expect(content).toMatch(/reportDir\s*:/);
+      expect(content).toMatch(/fileName\s*:/);
     });
 
-    it("should define reportDir as a string path", async () => {
+    it("should define fileName as a string path", async () => {
       const content = await readFile(configPath, "utf-8");
-      const reportDirMatch = content.match(/reportDir\s*:\s*["']([^"']+)["']/);
-      expect(reportDirMatch, "reportDir should be a string path").not.toBeNull();
-      expect(reportDirMatch?.[1]?.length).toBeGreaterThan(0);
+      const fileNameMatch = content.match(/fileName\s*:\s*["']([^"']+)["']/);
+      expect(fileNameMatch, "fileName should be a string path").not.toBeNull();
+      expect(fileNameMatch?.[1]?.length).toBeGreaterThan(0);
     });
   });
 
@@ -133,7 +135,6 @@ describe("Stryker Mutation Testing Configuration", () => {
 
       const requiredFields = [
         "testRunner",
-        "packageManager",
         "mutate",
         "reporters",
         "htmlReporter",
