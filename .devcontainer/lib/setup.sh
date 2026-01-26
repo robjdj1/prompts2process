@@ -123,11 +123,11 @@ verify_cli() {
         local version
         version=$("$cmd" --version 2>/dev/null || echo "version unknown")
         log_success "$cmd installed: $version"
-        return 0
     else
         log_warn "$cmd not found in PATH"
-        return 1
     fi
+    # Always return 0 - missing CLI is a warning, not a failure
+    return 0
 }
 
 # Verify all CLIs for a profile
