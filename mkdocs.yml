@@ -140,10 +140,6 @@ nav:
           - TDD Example: concepts/testing/tdd-example-workflow.md
   - Standards:
       - standards/standards.md
-  - Tutorials:
-      - tutorials/index.md
-  - Reference:
-      - reference/index.md
   - Resources:
       - resources/index.md
 

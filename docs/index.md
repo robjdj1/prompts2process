@@ -12,8 +12,6 @@ This workshop explores how to engineer effective development environments for AI
 
 - **[Workshop](workshop/index.md)** - Setup, sandbox application, and hands-on exercises
 - **[Concepts](concepts/index.md)** - Agentic development topics
-- **[Tutorials](tutorials/index.md)** - Hands-on step-by-step guides
-- **[Reference](reference/index.md)** - Technical documentation and specifications
 - **[Resources](resources/index.md)** - Further reading and community links
 
 ## Prerequisites
