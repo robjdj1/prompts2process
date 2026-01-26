@@ -38,9 +38,9 @@ if [ -d "$WORKSPACE_ROOT/.agents" ]; then
         fi
     done
 
-    # Create .codex directory and symlinks (agents, commands, skills - no plugins)
+    # Create .codex directory and symlinks (commands, skills - no agents or plugins)
     mkdir -p "$WORKSPACE_ROOT/.codex"
-    for subdir in agents commands skills; do
+    for subdir in commands skills; do
         if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
             if [ ! -e "$WORKSPACE_ROOT/.codex/$subdir" ]; then
                 ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.codex/$subdir"

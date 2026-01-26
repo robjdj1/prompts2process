@@ -39,9 +39,9 @@ RUN apt-get update && apt-get install -y \
     aggregate \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Claude Code CLI if requested (using native installer)
+# Install Claude Code CLI if requested (as root, then move to system path)
 RUN if [ "$INSTALL_CLAUDE_CODE" = "true" ]; then \
-    curl -fsSL https://cli.anthropic.com/install.sh | sh \
+    curl -fsSL https://claude.ai/install.sh | bash \
     && mv /root/.claude/local/claude /usr/local/bin/claude; \
     fi
 

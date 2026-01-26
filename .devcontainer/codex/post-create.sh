@@ -8,12 +8,12 @@ echo "Setting up Codex environment..."
 # Save workspace root for later use
 WORKSPACE_ROOT="$(pwd)"
 
-# Create symbolic links from .codex to shared .agents subdirs (agents, commands, skills)
+# Create symbolic links from .codex to shared .agents subdirs (commands, skills)
 echo "Creating agent config symlinks..."
 
 if [ -d "$WORKSPACE_ROOT/.agents" ]; then
     mkdir -p "$WORKSPACE_ROOT/.codex"
-    for subdir in agents commands skills; do
+    for subdir in commands skills; do
         if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
             if [ ! -e "$WORKSPACE_ROOT/.codex/$subdir" ]; then
                 ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.codex/$subdir"
