@@ -1,7 +1,16 @@
 import type { RocketDesignInput } from "@raccoon-rocket-lab/shared";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { MissionControl } from "../../../src/components/MissionControl/MissionControl";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+);
 
 const defaultDesign: RocketDesignInput = {
   finSize: 5,
@@ -24,6 +33,7 @@ describe("MissionControl", () => {
     test("renders mission control with observation window and raccoon character", () => {
       render(
         <MissionControl currentDesign={defaultDesign} flight={defaultFlight} onReset={vi.fn()} />,
+        { wrapper },
       );
 
       const missionControl = screen.getByRole("region", { name: /mission control/i });
@@ -38,6 +48,7 @@ describe("MissionControl", () => {
     test("raccoon character uses correct asset", () => {
       render(
         <MissionControl currentDesign={defaultDesign} flight={defaultFlight} onReset={vi.fn()} />,
+        { wrapper },
       );
 
       const raccoonCharacter = screen.getByRole("img", { name: /raccoon/i });
@@ -47,6 +58,7 @@ describe("MissionControl", () => {
     test("raccoon alt text describes positioning at console", () => {
       render(
         <MissionControl currentDesign={defaultDesign} flight={defaultFlight} onReset={vi.fn()} />,
+        { wrapper },
       );
 
       const raccoonCharacter = screen.getByRole("img", { name: /control console/i });

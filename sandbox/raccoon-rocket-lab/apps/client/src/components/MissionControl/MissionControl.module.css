@@ -4,11 +4,19 @@
   height: 100vh;
   display: grid;
   grid-template-rows: 1fr 1fr;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr auto;
   gap: var(--spacing-sm, 1rem);
   padding: var(--spacing-sm, 1rem);
   overflow: hidden;
   box-sizing: border-box;
+}
+
+.leaderboardContainer {
+  grid-row: 1 / -1;
+  grid-column: 2;
+  display: flex;
+  align-items: flex-start;
+  padding-top: var(--spacing-sm, 1rem);
 }
 
 .resultsPanel {

@@ -2,7 +2,6 @@ import type { RocketDesignInput } from "@raccoon-rocket-lab/shared";
 import { useEffect, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { LaunchPad } from "./components/LaunchPad";
-import { Leaderboard } from "./components/Leaderboard";
 import { MissionControl } from "./components/MissionControl/MissionControl";
 import { RocketDesigner } from "./components/RocketDesigner";
 import { useFlight } from "./hooks/useFlight";
@@ -101,9 +100,6 @@ export default function App() {
             onDesignChange={handleDesignChange}
             isFlightInProgress={isLaunching}
           />
-          <div style={{ marginTop: "2rem" }}>
-            <Leaderboard limit={10} />
-          </div>
         </aside>
 
         <main className={styles.missionControlPanel}>

@@ -1,5 +1,41 @@
 import { expect, test } from "@playwright/test";
 
+test.describe("Leaderboard in Mission Control", () => {
+  test("leaderboard is visible inside mission control panel", async ({ page }) => {
+    await page.goto("/");
+
+    const missionControl = page.getByRole("region", { name: /mission control/i });
+    const leaderboard = missionControl.getByText("Leaderboard");
+
+    await expect(leaderboard).toBeVisible();
+  });
+
+  test("leaderboard is not in the config panel", async ({ page }) => {
+    await page.goto("/");
+
+    const configPanel = page.locator("aside").first();
+    const leaderboardInConfig = configPanel.getByText("Leaderboard");
+
+    await expect(leaderboardInConfig).toHaveCount(0);
+  });
+
+  test("leaderboard is positioned next to observation window", async ({ page }) => {
+    await page.goto("/");
+
+    const observationWindow = page.getByRole("region", { name: /observation window/i });
+    const leaderboard = page.getByText("Leaderboard").locator("..");
+
+    const windowBox = await observationWindow.boundingBox();
+    const leaderboardBox = await leaderboard.boundingBox();
+
+    expect(windowBox).not.toBeNull();
+    expect(leaderboardBox).not.toBeNull();
+
+    // Leaderboard should be horizontally adjacent to observation window (to the right)
+    expect(leaderboardBox!.x).toBeGreaterThanOrEqual(windowBox!.x + windowBox!.width - 10);
+  });
+});
+
 test.describe("Mission Control Layout", () => {
   test("observation window and raccoon do not overlap", async ({ page }) => {
     await page.goto("/");
