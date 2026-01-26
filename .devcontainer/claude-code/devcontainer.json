@@ -1,6 +1,6 @@
 {
   "name": "Claude Code (Secure)",
-  "initializeCommand": "mkdir -p ~/.claude",
+  "initializeCommand": "mkdir -p ~/.claude-devcontainer",
   "build": {
     "dockerfile": "../Dockerfile.secure",
     "context": "..",
@@ -9,8 +9,11 @@
     }
   },
   "mounts": [
-    "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind"
+    "source=${localEnv:HOME}/.claude-devcontainer,target=/home/vscode/.claude,type=bind"
   ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
   "capAdd": ["NET_ADMIN", "NET_RAW"],
   "forwardPorts": [35800, 35806],
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
@@ -21,6 +24,7 @@
         "terminal.integrated.defaultProfile.linux": "zsh"
       },
       "extensions": [
+        "ms-vscode-remote.remote-containers",
         "github.copilot",
         "ms-python.python"
       ]

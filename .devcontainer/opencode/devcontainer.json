@@ -20,6 +20,7 @@
         "terminal.integrated.defaultProfile.linux": "zsh"
       },
       "extensions": [
+        "ms-vscode-remote.remote-containers",
         "github.copilot",
         "ms-python.python"
       ]

@@ -1,6 +1,6 @@
 {
   "name": "Both Agents (Workshop)",
-  "initializeCommand": "mkdir -p ~/.claude ~/.config/opencode ~/.local/share/opencode",
+  "initializeCommand": "mkdir -p ~/.claude-devcontainer ~/.config/opencode ~/.local/share/opencode",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": "..",
@@ -10,10 +10,13 @@
     }
   },
   "mounts": [
-    "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind",
+    "source=${localEnv:HOME}/.claude-devcontainer,target=/home/vscode/.claude,type=bind",
     "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind",
     "source=${localEnv:HOME}/.local/share/opencode,target=/home/vscode/.local/share/opencode,type=bind"
   ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
   "forwardPorts": [35800, 35806],
   "postCreateCommand": "bash .devcontainer/both-agents/post-create.sh",
   "customizations": {
@@ -22,6 +25,7 @@
         "terminal.integrated.defaultProfile.linux": "zsh"
       },
       "extensions": [
+        "ms-vscode-remote.remote-containers",
         "github.copilot",
         "ms-python.python"
       ]

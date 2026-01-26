@@ -10,7 +10,7 @@ The devcontainer approach provides:
 - All tools pre-installed and configured
 - Consistent environment across all systems
 - Isolation from your host machine
-- Automatic credential mounting from host
+- Isolated credential storage (prevents conflicts with host Claude Code)
 
 ## Available Profiles
 
@@ -25,7 +25,19 @@ Choose the profile that matches your workshop needs:
 
 ## Setup Steps
 
-### 1. Install Docker and Devcontainer CLI
+### 1. Prepare Credentials Directory
+
+The devcontainer uses an isolated credentials directory (`~/.claude-devcontainer`) to prevent conflicts when running Claude Code on both your host machine and inside the container. This avoids an issue where running Claude Code on the host can delete credentials inside the container.
+
+**To avoid re-authenticating inside the container**, copy your existing credentials:
+
+```bash
+mkdir -p ~/.claude-devcontainer && cp -r ~/.claude/* ~/.claude-devcontainer/
+```
+
+If you skip this step, you'll need to run `claude` inside the container and authenticate via OAuth when first using it.
+
+### 2. Install Docker and VS Code Dev Containers Extension
 
 **Docker Desktop**
 ```bash
@@ -34,58 +46,37 @@ Choose the profile that matches your workshop needs:
 docker --version
 ```
 
-**Devcontainer CLI**
-```bash
-npm install -g @devcontainers/cli
+**VS Code Dev Containers Extension**
 
-# Verify installation
-devcontainer --version
-```
+Install the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) (`ms-vscode-remote.remote-containers`) in VS Code:
 
-### 2. Launch Devcontainer
+1. Open VS Code
+2. Go to Extensions (Cmd/Ctrl+Shift+X)
+3. Search for "Dev Containers"
+4. Install the extension by Microsoft
 
-**For workshop (recommended):**
-```bash
-devcontainer up --config .devcontainer/both-agents/devcontainer.json
-```
+### 3. Launch Devcontainer
 
-**For other profiles:**
-```bash
-# Claude Code with firewall
-devcontainer up --config .devcontainer/claude-code/devcontainer.json
+1. Open VS Code in the repository root
+2. Open Command Palette (Cmd/Ctrl+Shift+P)
+3. Select "Dev Containers: Reopen in Container"
+4. Choose your profile when prompted:
 
-# Claude Code without firewall
-devcontainer up --config .devcontainer/claude-code-standard/devcontainer.json
-
-# OpenCode only
-devcontainer up --config .devcontainer/opencode/devcontainer.json
-```
+| Profile | Description |
+|---------|-------------|
+| `both-agents` | Claude Code + OpenCode (recommended for workshop) |
+| `claude-code` | Claude Code with firewall |
+| `claude-code-standard` | Claude Code without firewall |
+| `opencode` | OpenCode only |
 
 The container will:
 - Pull the base image
 - Build the container with all tools
 - Mount your credentials from the host
 - Configure the development environment
-- Start in the background
+- Open VS Code connected to the container
 
-### 3. Connect to the Container
-
-**Using VS Code:**
-1. Install the Dev Containers extension
-2. Open Command Palette (Cmd/Ctrl+Shift+P)
-3. Select "Dev Containers: Attach to Running Container"
-4. Choose the prompts2process container
-
-**Using CLI:**
-```bash
-# Get container ID
-docker ps
-
-# Execute shell in container
-docker exec -it <container-id> bash
-```
-
-### 4. Verify Installation
+### 5. Verify Installation
 
 Once inside the container:
 
@@ -93,24 +84,14 @@ Once inside the container:
 # Check Claude Code version
 claude --version
 
-# Verify credentials are mounted
-ls -la ~/.claude/.credentials.json
-
 # Start the sandbox application
 make web
 ```
 
-In another terminal:
-```bash
-# Test the application
-curl http://localhost:5173
-```
 
-You should see HTML content from the Raccoon Rocket Lab application.
+### 6. Access the Application
 
-### 5. Access the Application
-
-Open your browser to `http://localhost:5173` to see the Raccoon Rocket Lab interface.
+Open your browser to `http://localhost:35806` to see the Raccoon Rocket Lab interface.
 
 ## Working in the Devcontainer
 
@@ -128,14 +109,34 @@ make web-down
 
 If you need to rebuild from scratch:
 
-```bash
-# Stop and remove existing container
-devcontainer up --remove-existing-container --config .devcontainer/both-agents/devcontainer.json
-```
+1. Open Command Palette (Cmd/Ctrl+Shift+P)
+2. Select "Dev Containers: Rebuild Container"
+
+Or to rebuild without cache:
+
+1. Open Command Palette (Cmd/Ctrl+Shift+P)
+2. Select "Dev Containers: Rebuild Container Without Cache"
 
 ### Updating Credentials
 
-If you need to update your API keys, follow the [common setup authentication steps](index.md#common-setup-everyone) again, then restart the container.
+Container credentials are stored in `~/.claude-devcontainer` on your host, isolated from your main `~/.claude` directory.
+
+**To update credentials:**
+
+Option 1: Re-authenticate inside the container
+```bash
+# Inside the container
+claude
+# Follow OAuth prompts
+```
+
+Option 2: Copy updated credentials from host
+```bash
+# On your host machine
+cp -r ~/.claude/* ~/.claude-devcontainer/
+```
+
+Then restart the container if needed.
 
 ## Troubleshooting
 
@@ -152,9 +153,10 @@ If you need to update your API keys, follow the [common setup authentication ste
 
 | Issue | Fix |
 |-------|-----|
-| `Credentials not mounted` in container | Authenticate CLI tools on host before launching devcontainer |
-| `~/.claude/.credentials.json` not found | Run `claude` on host to authenticate |
-| Test fails with `SKIP: No credentials` | Verify credentials file exists on host and container is rebuilt |
+| `Credentials not mounted` in container | Run `mkdir -p ~/.claude-devcontainer && cp -r ~/.claude/* ~/.claude-devcontainer/` on host, or authenticate inside container |
+| `~/.claude/.credentials.json` not found in container | Copy credentials: `cp -r ~/.claude/* ~/.claude-devcontainer/` or run `claude` inside container to authenticate |
+| Test fails with `SKIP: No credentials` | Verify credentials file exists in `~/.claude-devcontainer/.credentials.json` on host |
+| Credentials disappear after running Claude on host | This is expected with the old setup; the new isolated directory (`~/.claude-devcontainer`) prevents this |
 
 ### Container Issues
 
@@ -187,6 +189,11 @@ docker inspect <container-id>
 docker exec <container-id> ls -la /home/vscode/.claude/.credentials.json
 ```
 
+**Verify credentials on host (isolated directory):**
+```bash
+ls -la ~/.claude-devcontainer/.credentials.json
+```
+
 **Check mounted volumes:**
 ```bash
 docker inspect <container-id> | grep -A 10 Mounts
@@ -216,5 +223,5 @@ Once your devcontainer is set up:
 ## Additional Resources
 
 - [VS Code Dev Containers Documentation](https://code.visualstudio.com/docs/devcontainers/containers)
-- [Devcontainer CLI Reference](https://github.com/devcontainers/cli)
+- [Dev Containers Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 - [Docker Documentation](https://docs.docker.com)

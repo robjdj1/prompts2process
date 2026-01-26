@@ -3,6 +3,9 @@
 
 set -euo pipefail
 
+# Save workspace root for later use
+WORKSPACE_ROOT="$(pwd)"
+
 echo "Setting up Claude Code (Secure) environment..."
 
 # Install project Python dependencies
@@ -30,13 +33,18 @@ if [ -d "sandbox/raccoon-rocket-lab" ]; then
     cd ../../..
 fi
 
-# Check for credentials
-if [ -d "$HOME/.claude" ] && [ -f "$HOME/.claude/.credentials.json" ]; then
-    echo "Claude credentials mounted from host"
+# Check for Claude credentials using shared helper
+CREDS_HELPER="$WORKSPACE_ROOT/.devcontainer/claude-credentials.sh"
+if [ -f "$CREDS_HELPER" ]; then
+    source "$CREDS_HELPER"
+    check_claude_credentials
 else
-    echo ""
-    echo "Note: ~/.claude not found or empty"
-    echo "Run 'claude' to authenticate"
+    echo "Note: Claude credentials helper not found, checking manually..."
+    if [ -f "$HOME/.claude/auth.json" ] || [ -f "$HOME/.claude/.credentials.json" ]; then
+        echo "Claude credentials found"
+    else
+        echo "Run 'claude' to authenticate"
+    fi
 fi
 
 echo ""

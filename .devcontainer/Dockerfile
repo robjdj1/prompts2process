@@ -30,17 +30,6 @@ RUN apt-get update && apt-get install -y \
     tree \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Claude Code CLI if requested
-RUN if [ "$INSTALL_CLAUDE_CODE" = "true" ]; then \
-    npm install -g @anthropic-ai/claude-code; \
-    fi
-
-# Install OpenCode if requested
-RUN if [ "$INSTALL_OPENCODE" = "true" ]; then \
-    curl -fsSL https://opencode.ai/install | bash \
-    && mv /root/.opencode/bin/opencode /usr/local/bin/opencode; \
-    fi
-
 # Set up Python 3.12 as default via uv (for root)
 RUN uv python install 3.12
 
@@ -52,3 +41,13 @@ ENV PATH="/home/vscode/.local/bin:$PATH"
 # Set up Python 3.12 for vscode user and create necessary directories
 RUN uv python install 3.12 \
     && mkdir -p /home/vscode/.local/share/uv
+
+# Install Claude Code CLI if requested (as vscode user)
+RUN if [ "$INSTALL_CLAUDE_CODE" = "true" ]; then \
+    curl -fsSL https://claude.ai/install.sh | bash; \
+    fi
+
+# Install OpenCode if requested (as vscode user)
+RUN if [ "$INSTALL_OPENCODE" = "true" ]; then \
+    curl --retry 5 --retry-delay 2 --retry-connrefused -fsSL https://opencode.ai/install | bash; \
+    fi

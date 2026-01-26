@@ -39,9 +39,10 @@ RUN apt-get update && apt-get install -y \
     aggregate \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Claude Code CLI if requested
+# Install Claude Code CLI if requested (using native installer)
 RUN if [ "$INSTALL_CLAUDE_CODE" = "true" ]; then \
-    npm install -g @anthropic-ai/claude-code; \
+    curl -fsSL https://cli.anthropic.com/install.sh | sh \
+    && mv /root/.claude/local/claude /usr/local/bin/claude; \
     fi
 
 # Install OpenCode if requested
