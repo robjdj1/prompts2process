@@ -74,11 +74,13 @@ build-devcontainer-profiles:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
+        - .gitlab-ci.yml
         - .devcontainer/Dockerfile
         - .devcontainer/Dockerfile.secure
         - .devcontainer/init-firewall.sh
     - if: $CI_COMMIT_BRANCH == "main"
       changes:
+        - .gitlab-ci.yml
         - .devcontainer/Dockerfile
         - .devcontainer/Dockerfile.secure
         - .devcontainer/init-firewall.sh
@@ -112,12 +114,14 @@ test-devcontainer-profiles:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
+        - .gitlab-ci.yml
         - .devcontainer/Dockerfile
         - .devcontainer/Dockerfile.secure
         - .devcontainer/init-firewall.sh
         - .devcontainer/tests/**
     - if: $CI_COMMIT_BRANCH == "main"
       changes:
+        - .gitlab-ci.yml
         - .devcontainer/Dockerfile
         - .devcontainer/Dockerfile.secure
         - .devcontainer/init-firewall.sh
