@@ -34,6 +34,11 @@ RUN apt-get update && apt-get install -y \
 # Set up Python 3.12 as default via uv (for root)
 RUN uv python install 3.12
 
+# Install Playwright Chromium to shared system location with dependencies
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers
+RUN npx playwright install --with-deps chromium \
+    && chmod -R 755 /opt/playwright-browsers
+
 # Install Codex if requested (as root, before switching to vscode user)
 RUN if [ "$INSTALL_CODEX" = "true" ]; then \
     npm install -g @openai/codex; \
@@ -41,8 +46,8 @@ RUN if [ "$INSTALL_CODEX" = "true" ]; then \
 
 USER vscode
 
-# Ensure uv is available for vscode user
-ENV PATH="/home/vscode/.local/bin:$PATH"
+# Ensure uv, claude, and opencode are available for vscode user
+ENV PATH="/home/vscode/.opencode/bin:/home/vscode/.local/bin:$PATH"
 
 # Set up Python 3.12 for vscode user and create necessary directories
 RUN uv python install 3.12 \

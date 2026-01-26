@@ -25,8 +25,8 @@ build-docs:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Build devcontainer images
-build-devcontainers:
+# Build devcontainer profile images (parallel matrix)
+build-devcontainer-profiles:
   image: docker:24
   stage: build
   services:
@@ -34,18 +34,32 @@ build-devcontainers:
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
+  parallel:
+    matrix:
+      - PROFILE: claude-code
+        DOCKERFILE: Dockerfile.secure
+        BUILD_ARGS: "--build-arg INSTALL_CLAUDE_CODE=true"
+      - PROFILE: claude-code-standard
+        DOCKERFILE: Dockerfile
+        BUILD_ARGS: "--build-arg INSTALL_CLAUDE_CODE=true"
+      - PROFILE: opencode
+        DOCKERFILE: Dockerfile
+        BUILD_ARGS: "--build-arg INSTALL_OPENCODE=true"
+      - PROFILE: both-agents
+        DOCKERFILE: Dockerfile
+        BUILD_ARGS: "--build-arg INSTALL_CLAUDE_CODE=true --build-arg INSTALL_OPENCODE=true"
+      - PROFILE: codex
+        DOCKERFILE: Dockerfile
+        BUILD_ARGS: "--build-arg INSTALL_CODEX=true"
+      - PROFILE: all-agents
+        DOCKERFILE: Dockerfile
+        BUILD_ARGS: "--build-arg INSTALL_CLAUDE_CODE=true --build-arg INSTALL_OPENCODE=true --build-arg INSTALL_CODEX=true"
   script:
-    - docker build -f .devcontainer/Dockerfile
-        --build-arg INSTALL_CLAUDE_CODE=true
-        --build-arg INSTALL_OPENCODE=true
-        -t devcontainer-standard .devcontainer/
-    - docker build -f .devcontainer/Dockerfile.secure
-        --build-arg INSTALL_CLAUDE_CODE=true
-        -t devcontainer-secure .devcontainer/
-    - docker save devcontainer-standard devcontainer-secure -o images.tar
+    - docker build -f .devcontainer/$DOCKERFILE $BUILD_ARGS -t devcontainer-$PROFILE .devcontainer/
+    - docker save devcontainer-$PROFILE -o image-$PROFILE.tar
   artifacts:
     paths:
-      - images.tar
+      - image-$PROFILE.tar
     expire_in: 1 hour
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -55,8 +69,8 @@ build-devcontainers:
       changes:
         - .devcontainer/**/*
 
-# Smoke test devcontainer images
-test-devcontainers:
+# Smoke test devcontainer profile images (7 validation stages)
+test-devcontainer-profiles:
   image: docker:24
   stage: test
   services:
@@ -65,22 +79,123 @@ test-devcontainers:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
   needs:
-    - build-devcontainers
+    - job: build-devcontainer-profiles
+      artifacts: true
+  parallel:
+    matrix:
+      - PROFILE: claude-code
+        TEST_CLAUDE: "true"
+        TEST_OPENCODE: "false"
+        TEST_CODEX: "false"
+        IS_SECURE: "true"
+      - PROFILE: claude-code-standard
+        TEST_CLAUDE: "true"
+        TEST_OPENCODE: "false"
+        TEST_CODEX: "false"
+        IS_SECURE: "false"
+      - PROFILE: opencode
+        TEST_CLAUDE: "false"
+        TEST_OPENCODE: "true"
+        TEST_CODEX: "false"
+        IS_SECURE: "false"
+      - PROFILE: both-agents
+        TEST_CLAUDE: "true"
+        TEST_OPENCODE: "true"
+        TEST_CODEX: "false"
+        IS_SECURE: "false"
+      - PROFILE: codex
+        TEST_CLAUDE: "false"
+        TEST_OPENCODE: "false"
+        TEST_CODEX: "true"
+        IS_SECURE: "false"
+      - PROFILE: all-agents
+        TEST_CLAUDE: "true"
+        TEST_OPENCODE: "true"
+        TEST_CODEX: "true"
+        IS_SECURE: "false"
   script:
-    - docker load -i images.tar
+    - docker load -i image-$PROFILE.tar
 
-    # Smoke test standard image
-    - docker run --rm devcontainer-standard node --version
-    - docker run --rm devcontainer-standard uv --version
-    - docker run --rm devcontainer-standard python3 --version
-    - docker run --rm devcontainer-standard claude --version
-    - docker run --rm devcontainer-standard opencode --version
+    # Stage 1: Base Tools (all profiles)
+    - echo "=== Stage 1: Base Tools ==="
+    - docker run --rm devcontainer-$PROFILE node --version
+    - docker run --rm devcontainer-$PROFILE uv --version
+    - docker run --rm devcontainer-$PROFILE python3 --version
+    - docker run --rm devcontainer-$PROFILE bun --version
+    - docker run --rm devcontainer-$PROFILE git --version
+    - docker run --rm devcontainer-$PROFILE jq --version
+    - docker run --rm devcontainer-$PROFILE rg --version
 
-    # Smoke test secure image
-    - docker run --rm devcontainer-secure iptables --version
+    # Stage 2: Agent CLIs (profile-specific)
+    - echo "=== Stage 2: Agent CLIs ==="
+    - |
+      if [ "$TEST_CLAUDE" = "true" ]; then
+        docker run --rm devcontainer-$PROFILE claude --version
+      fi
+    - |
+      if [ "$TEST_OPENCODE" = "true" ]; then
+        docker run --rm devcontainer-$PROFILE opencode --version
+      fi
+    - |
+      if [ "$TEST_CODEX" = "true" ]; then
+        docker run --rm devcontainer-$PROFILE codex --version
+      fi
 
-    # Test project dependencies (--strict omitted: git history unavailable in container)
-    - docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace devcontainer-standard bash -c "uv sync --frozen && uv run mkdocs build"
+    # Stage 3: Firewall Tools (secure profile only)
+    - echo "=== Stage 3: Firewall Tools ==="
+    - |
+      if [ "$IS_SECURE" = "true" ]; then
+        docker run --rm devcontainer-$PROFILE iptables --version
+        docker run --rm devcontainer-$PROFILE ipset --version
+        docker run --rm devcontainer-$PROFILE bash -c '[ -x /usr/local/bin/init-firewall.sh ]'
+      fi
+
+    # Stage 4: Project Dependencies
+    - echo "=== Stage 4: Project Dependencies ==="
+    - docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace
+        devcontainer-$PROFILE bash -c "uv sync --frozen && uv run mkdocs build"
+
+    # Stage 5: Docs Lifecycle
+    - echo "=== Stage 5: Docs Lifecycle ==="
+    - |
+      docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace devcontainer-$PROFILE bash -c '
+        uv sync --frozen
+        make doc-serve-background
+        sleep 3
+        [ -f .mkdocs.pgid ] || exit 1
+        PGID=$(cat .mkdocs.pgid)
+        kill -0 -$PGID 2>/dev/null || exit 1
+        make doc-stop
+        [ ! -f .mkdocs.pgid ] || exit 1
+      '
+
+    # Stage 6: Webapp Lifecycle
+    - echo "=== Stage 6: Webapp Lifecycle ==="
+    - |
+      docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace/sandbox/raccoon-rocket-lab \
+        devcontainer-$PROFILE bash -c '
+        bun install --frozen-lockfile
+        make web-background
+        sleep 3
+        [ -f .webapp.pgid ] || exit 1
+        PGID=$(cat .webapp.pgid)
+        kill -0 -$PGID 2>/dev/null || exit 1
+        make web-down
+        [ ! -f .webapp.pgid ] || exit 1
+      '
+
+    # Stage 7: Devtools Infrastructure
+    - echo "=== Stage 7: Devtools Infrastructure ==="
+    - |
+      docker run --rm -v $CI_PROJECT_DIR:/workspace -w /workspace/sandbox/raccoon-rocket-lab \
+        devcontainer-$PROFILE bash -c '
+        bun install --frozen-lockfile
+        [ -f apps/client/stryker.config.mjs ] || exit 1
+        [ -f knip.json ] || exit 1
+        [ -f biome.json ] || exit 1
+        [ -f apps/client/playwright.config.ts ] || exit 1
+        bun biome --version
+      '
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:

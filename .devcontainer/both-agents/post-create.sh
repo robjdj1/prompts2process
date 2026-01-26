@@ -61,16 +61,12 @@ else
     echo "Warning: OpenCode not found in PATH"
 fi
 
-# Install sandbox dependencies and Playwright browsers
+# Install sandbox dependencies (Playwright browsers pre-installed in image)
 if [ -d "sandbox/raccoon-rocket-lab" ]; then
     echo "Installing sandbox dependencies..."
     cd sandbox/raccoon-rocket-lab
     bun install --frozen-lockfile
-
-    echo "Installing Playwright browsers..."
-    cd apps/client
-    bun playwright install --with-deps chromium
-    cd ../../..
+    cd ..
 fi
 
 # Check for Claude credentials using shared helper (non-fatal)

@@ -54,6 +54,11 @@ RUN if [ "$INSTALL_OPENCODE" = "true" ]; then \
 # Set up Python 3.12 as default via uv (for root)
 RUN uv python install 3.12
 
+# Install Playwright Chromium to shared system location with dependencies
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers
+RUN npx playwright install --with-deps chromium \
+    && chmod -R 755 /opt/playwright-browsers
+
 # Copy firewall initialization script
 COPY init-firewall.sh /usr/local/bin/init-firewall.sh
 RUN chmod +x /usr/local/bin/init-firewall.sh
@@ -63,8 +68,8 @@ RUN echo "vscode ALL=(ALL) NOPASSWD: /usr/local/bin/init-firewall.sh" >> /etc/su
 
 USER vscode
 
-# Ensure uv is available for vscode user
-ENV PATH="/home/vscode/.local/bin:$PATH"
+# Ensure uv and agent tools are available for vscode user
+ENV PATH="/home/vscode/.opencode/bin:/home/vscode/.local/bin:$PATH"
 
 # Set up Python 3.12 for vscode user and create necessary directories
 RUN uv python install 3.12 \
