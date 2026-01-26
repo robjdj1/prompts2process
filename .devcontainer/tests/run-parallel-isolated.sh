@@ -77,8 +77,10 @@ for profile in "${PROFILES[@]}"; do
     log_info "Launching test: $profile (worktree: test-$profile)"
 
     # Run test-profile.sh with the worktree as PROJECT_ROOT
+    # PARALLEL_MODE enables docker exec for service checks to avoid port conflicts
     (
         export PROJECT_ROOT="$WORKTREE_PATH"
+        export PARALLEL_MODE=true
         cd "$WORKTREE_PATH"
         bash "$SCRIPT_DIR/test-profile.sh" "$profile"
     ) &

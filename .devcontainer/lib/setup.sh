@@ -30,7 +30,7 @@ setup_agent_symlinks() {
 
     if [[ ! -d "$source_dir" ]]; then
         log_warn ".agents directory not found, skipping symlinks for $agent"
-        return 1
+        return 0
     fi
 
     mkdir -p "$target_dir"
@@ -72,7 +72,7 @@ setup_symlinks_for_profile() {
 
     if [[ -z "$agents" ]]; then
         log_warn "No agents defined for profile: $profile"
-        return 1
+        return 0
     fi
 
     local workspace_root
@@ -80,7 +80,7 @@ setup_symlinks_for_profile() {
 
     if [[ ! -d "$workspace_root/.agents" ]]; then
         log_warn ".agents directory not found, skipping symlinks"
-        return 1
+        return 0
     fi
 
     log_info "Creating agent config symlinks..."
@@ -123,11 +123,11 @@ verify_cli() {
         local version
         version=$("$cmd" --version 2>/dev/null || echo "version unknown")
         log_success "$cmd installed: $version"
+        return 0
     else
-        log_warn "$cmd not found in PATH"
+        log_error "$cmd not found in PATH - devcontainer build failure"
+        return 1
     fi
-    # Always return 0 - missing CLI is a warning, not a failure
-    return 0
 }
 
 # Verify all CLIs for a profile
@@ -184,8 +184,11 @@ run_profile_setup() {
 
     log_info "Setting up $(get_profile_description "$profile") environment..."
 
-    setup_symlinks_for_profile "$profile"
-    install_python_deps
-    install_sandbox_deps
+    # Optional operations - failures are not fatal
+    setup_symlinks_for_profile "$profile" || true
+    install_python_deps || true
+    install_sandbox_deps || true
+
+    # Required - CLI must be available for devcontainer to be functional
     verify_clis_for_profile "$profile"
 }

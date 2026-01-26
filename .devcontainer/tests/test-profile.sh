@@ -6,8 +6,10 @@
 # Example: ./test-profile.sh claude-code
 #
 # Environment Variables:
-#   SKIP_INFERENCE_TESTS=true    Skip Stage [8/8] inference tests (default: false)
+#   SKIP_INFERENCE_TESTS=true    Skip Stage [9/9] inference tests (default: false)
 #                                Inference tests make actual API calls and consume credits
+#   PARALLEL_MODE=true           Run in parallel-safe mode (set by run-parallel-isolated.sh)
+#                                Disables host port forwarding to avoid conflicts
 
 set -euo pipefail
 

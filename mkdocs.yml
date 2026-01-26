@@ -65,10 +65,13 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Setup:
-      - setup/index.md
-      - Devcontainer: setup/devcontainer.md
-      - Host: setup/host.md
+  - Workshop:
+      - workshop/index.md
+      - Setup:
+          - setup/index.md
+          - Devcontainer: setup/devcontainer.md
+          - Host: setup/host.md
+      - Architecture: workshop/architecture.md
   - Concepts:
       - concepts/index.md
       - Subagents: concepts/subagents.md

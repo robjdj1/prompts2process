@@ -1,5 +1,5 @@
 .PHONY: install doc-serve doc-serve-background doc-stop doc-status build clean test web web-background web-down web-status
-.PHONY: devcontainer-install-cli devcontainer-test devcontainer-test-all devcontainer-test-all-parallel devcontainer-test-parallel-local devcontainer-test-parallel-isolated
+.PHONY: devcontainer-install-cli devcontainer-test devcontainer-test-all devcontainer-test-parallel-isolated
 
 WEBAPP_DIR := sandbox/raccoon-rocket-lab
 
@@ -69,9 +69,5 @@ devcontainer-install-cli: install-cli
 devcontainer-test: test-profile
 
 devcontainer-test-all: test-all
-
-devcontainer-test-all-parallel: test-all-parallel
-
-devcontainer-test-parallel-local: test-parallel-local
 
 devcontainer-test-parallel-isolated: test-parallel-isolated

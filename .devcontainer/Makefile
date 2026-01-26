@@ -1,4 +1,4 @@
-.PHONY: check-prereqs install-cli test-profile test-all test-all-parallel test-parallel-local test-parallel-isolated
+.PHONY: check-prereqs install-cli test-profile test-all test-parallel-isolated
 
 TESTS_DIR := .devcontainer/tests
 PROFILE ?= claude-code-standard
@@ -24,12 +24,6 @@ test-profile: check-prereqs
 
 test-all: check-prereqs
 	@bash $(TESTS_DIR)/run-all-tests.sh
-
-test-all-parallel: check-prereqs
-	@PARALLEL=1 bash $(TESTS_DIR)/run-all-tests.sh
-
-test-parallel-local: check-prereqs
-	@bash $(TESTS_DIR)/test-parallel-local.sh
 
 test-parallel-isolated: check-prereqs
 	@bash $(TESTS_DIR)/run-parallel-isolated.sh
