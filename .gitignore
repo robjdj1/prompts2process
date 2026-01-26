@@ -83,6 +83,8 @@ Thumbs.db
 # Logs
 *.log
 logs/
+.mkdocs.pgid
+.mkdocs.log
 
 # Temp files
 tmp/

@@ -52,11 +52,11 @@ if [ -d "sandbox/raccoon-rocket-lab" ]; then
     cd ../../..
 fi
 
-# Check for Claude credentials using shared helper
+# Check for Claude credentials using shared helper (non-fatal)
 CREDS_HELPER="$WORKSPACE_ROOT/.devcontainer/claude-credentials.sh"
 if [ -f "$CREDS_HELPER" ]; then
     source "$CREDS_HELPER"
-    check_claude_credentials
+    check_claude_credentials || true
 else
     echo "Note: Claude credentials helper not found, checking manually..."
     if [ -f "$HOME/.claude/auth.json" ] || [ -f "$HOME/.claude/.credentials.json" ]; then

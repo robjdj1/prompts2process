@@ -14,7 +14,7 @@
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
-  "forwardPorts": [35800, 35806],
+  "forwardPorts": [35101, 35800, 35806],
   "postCreateCommand": "bash .devcontainer/claude-code-standard/post-create.sh",
   "customizations": {
     "vscode": {

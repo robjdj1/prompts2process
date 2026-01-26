@@ -14,7 +14,7 @@
   "containerEnv": {
     "CODEX_HOME": "/home/vscode/.codex"
   },
-  "forwardPorts": [35800, 35806],
+  "forwardPorts": [35101, 35800, 35806],
   "postCreateCommand": "bash .devcontainer/codex/post-create.sh",
   "customizations": {
     "vscode": {

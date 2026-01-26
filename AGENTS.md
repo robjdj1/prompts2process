@@ -34,7 +34,8 @@ From here you will need to assess incrementally when to utilize your other subag
 From repo root:
 - `make test` - run all sandbox tests
 - `make web` / `make web-down` - start/stop sandbox app
-- `make serve` - serve documentation locally
+- `make doc-serve` / `make doc-stop` - start/stop documentation server (port 35101)
+- `make doc-serve-background` / `make doc-status` - run docs server in background
 - `make build` - build documentation
 
 From `sandbox/raccoon-rocket-lab/`:

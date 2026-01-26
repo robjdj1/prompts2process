@@ -66,7 +66,7 @@ echo "Testing profile: $PROFILE"
 echo "=========================================="
 echo ""
 
-echo "[1/5] Building devcontainer..."
+echo "[1/9] Building devcontainer..."
 devcontainer up \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
@@ -78,7 +78,7 @@ if grep -qi "warning" "$TEST_LOG" || grep -q "InvalidDefaultArgInFrom" "$TEST_LO
 fi
 
 echo ""
-echo "[2/5] Testing tool availability..."
+echo "[2/9] Testing tool availability..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
@@ -103,7 +103,7 @@ devcontainer exec \
     ' 2>&1 | tee -a "$TEST_LOG"
 
 echo ""
-echo "[3/5] Testing project dependencies..."
+echo "[3/9] Testing project dependencies..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
@@ -122,7 +122,7 @@ if grep -qi "warning" "$TEST_LOG" || grep -q "not included in the \"nav\"" "$TES
 fi
 
 echo ""
-echo "[4/5] Testing profile-specific features..."
+echo "[4/9] Testing profile-specific features..."
 if [ "$PROFILE" = "claude-code" ]; then
     echo "  Testing firewall (secure profile)..."
     devcontainer exec \
@@ -166,7 +166,7 @@ else
 fi
 
 echo ""
-echo "[5/6] Testing webapp lifecycle..."
+echo "[5/9] Testing webapp lifecycle..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
@@ -219,7 +219,64 @@ devcontainer exec \
     ' 2>&1 | tee -a "$TEST_LOG"
 
 echo ""
-echo "[6/6] Testing devtools infrastructure..."
+echo "[6/9] Testing docs lifecycle..."
+devcontainer exec \
+    --workspace-folder "$PROJECT_ROOT" \
+    --config "$PROFILE_DIR/devcontainer.json" \
+    --id-label "$LABEL_NAME=$PROFILE" \
+    bash -c '
+        set -e
+
+        echo "  Testing make doc-serve-background..."
+        make doc-serve-background
+        sleep 3
+
+        if [ ! -f .mkdocs.pgid ]; then
+            echo "    FAIL: .mkdocs.pgid not created"
+            exit 1
+        fi
+        echo "    PASS: .mkdocs.pgid created"
+
+        PGID=$(cat .mkdocs.pgid)
+        if ! kill -0 -$PGID 2>/dev/null; then
+            echo "    FAIL: Process group $PGID not running"
+            exit 1
+        fi
+        echo "    PASS: Process group $PGID running"
+
+        if [ ! -f .mkdocs.log ]; then
+            echo "    FAIL: .mkdocs.log not created"
+            exit 1
+        fi
+        echo "    PASS: .mkdocs.log created"
+
+        echo "  Testing make doc-status..."
+        STATUS_OUTPUT=$(make doc-status)
+        if ! echo "$STATUS_OUTPUT" | grep -q "MkDocs running"; then
+            echo "    FAIL: doc-status did not report running"
+            exit 1
+        fi
+        echo "    PASS: doc-status reports running"
+
+        echo "  Testing make doc-stop..."
+        make doc-stop
+        sleep 2
+
+        if [ -f .mkdocs.pgid ]; then
+            echo "    FAIL: .mkdocs.pgid not removed"
+            exit 1
+        fi
+        echo "    PASS: .mkdocs.pgid removed"
+
+        echo "  Testing idempotent stop..."
+        make doc-stop
+        echo "    PASS: doc-stop idempotent (no error when nothing running)"
+
+        echo "  Docs lifecycle tests passed!"
+    ' 2>&1 | tee -a "$TEST_LOG"
+
+echo ""
+echo "[7/9] Testing devtools infrastructure..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
@@ -327,7 +384,7 @@ devcontainer exec \
     ' 2>&1 | tee -a "$TEST_LOG"
 
 echo ""
-echo "[7/7] Testing authentication mounting..."
+echo "[8/9] Testing authentication mounting..."
 devcontainer exec \
     --workspace-folder "$PROJECT_ROOT" \
     --config "$PROFILE_DIR/devcontainer.json" \
@@ -564,9 +621,9 @@ devcontainer exec \
 
 echo ""
 if [ "${SKIP_INFERENCE_TESTS:-false}" = "true" ]; then
-    echo "[8/8] Skipping inference tests (SKIP_INFERENCE_TESTS=true)"
+    echo "[9/9] Skipping inference tests (SKIP_INFERENCE_TESTS=true)"
 else
-    echo "[8/8] Testing agent inference capabilities..."
+    echo "[9/9] Testing agent inference capabilities..."
     echo "  Note: This will make minimal API calls and consume small amounts of credits"
 
     devcontainer exec \

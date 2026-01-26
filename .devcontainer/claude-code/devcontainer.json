@@ -15,7 +15,7 @@
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
   "capAdd": ["NET_ADMIN", "NET_RAW"],
-  "forwardPorts": [35800, 35806],
+  "forwardPorts": [35101, 35800, 35806],
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "postCreateCommand": "bash .devcontainer/claude-code/post-create.sh",
   "customizations": {

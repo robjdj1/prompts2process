@@ -12,7 +12,7 @@
     "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind",
     "source=${localEnv:HOME}/.local/share/opencode,target=/home/vscode/.local/share/opencode,type=bind"
   ],
-  "forwardPorts": [35800, 35806],
+  "forwardPorts": [35101, 35800, 35806],
   "postCreateCommand": "bash .devcontainer/opencode/post-create.sh",
   "customizations": {
     "vscode": {
