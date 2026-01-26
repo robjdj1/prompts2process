@@ -8,6 +8,39 @@ WORKSPACE_ROOT="$(pwd)"
 
 echo "Setting up workshop environment with both agents..."
 
+# Create symbolic links from agent config directories to shared .agents subdirs
+echo "Creating agent config symlinks..."
+
+if [ -d "$WORKSPACE_ROOT/.agents" ]; then
+    # Create .claude directory and symlinks (agents, commands, skills - no plugins)
+    mkdir -p "$WORKSPACE_ROOT/.claude"
+    for subdir in agents commands skills; do
+        if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
+            if [ ! -e "$WORKSPACE_ROOT/.claude/$subdir" ]; then
+                ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.claude/$subdir"
+                echo "Created symlink: .claude/$subdir -> .agents/$subdir"
+            elif [ -L "$WORKSPACE_ROOT/.claude/$subdir" ]; then
+                echo "Symlink .claude/$subdir already exists"
+            fi
+        fi
+    done
+
+    # Create .opencode directory and symlinks (agents, commands, plugins, skills)
+    mkdir -p "$WORKSPACE_ROOT/.opencode"
+    for subdir in agents commands plugins skills; do
+        if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
+            if [ ! -e "$WORKSPACE_ROOT/.opencode/$subdir" ]; then
+                ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.opencode/$subdir"
+                echo "Created symlink: .opencode/$subdir -> .agents/$subdir"
+            elif [ -L "$WORKSPACE_ROOT/.opencode/$subdir" ]; then
+                echo "Symlink .opencode/$subdir already exists"
+            fi
+        fi
+    done
+else
+    echo "Warning: .agents directory not found, skipping symlinks"
+fi
+
 # Install project Python dependencies
 if [ -f "pyproject.toml" ]; then
     echo "Installing Python dependencies with uv..."

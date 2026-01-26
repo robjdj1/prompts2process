@@ -8,6 +8,25 @@ WORKSPACE_ROOT="$(pwd)"
 
 echo "Setting up Claude Code (Standard) environment..."
 
+# Create symbolic links from .claude to shared .agents subdirs (agents, commands, skills - no plugins)
+echo "Creating agent config symlinks..."
+
+if [ -d "$WORKSPACE_ROOT/.agents" ]; then
+    mkdir -p "$WORKSPACE_ROOT/.claude"
+    for subdir in agents commands skills; do
+        if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
+            if [ ! -e "$WORKSPACE_ROOT/.claude/$subdir" ]; then
+                ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.claude/$subdir"
+                echo "Created symlink: .claude/$subdir -> .agents/$subdir"
+            elif [ -L "$WORKSPACE_ROOT/.claude/$subdir" ]; then
+                echo "Symlink .claude/$subdir already exists"
+            fi
+        fi
+    done
+else
+    echo "Warning: .agents directory not found, skipping symlinks"
+fi
+
 # Install project Python dependencies
 if [ -f "pyproject.toml" ]; then
     echo "Installing Python dependencies with uv..."

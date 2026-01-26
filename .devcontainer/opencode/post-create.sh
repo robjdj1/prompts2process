@@ -5,6 +5,28 @@ set -euo pipefail
 
 echo "Setting up OpenCode environment..."
 
+# Save workspace root for later use
+WORKSPACE_ROOT="$(pwd)"
+
+# Create symbolic links from .opencode to shared .agents subdirs (agents, commands, plugins, skills)
+echo "Creating agent config symlinks..."
+
+if [ -d "$WORKSPACE_ROOT/.agents" ]; then
+    mkdir -p "$WORKSPACE_ROOT/.opencode"
+    for subdir in agents commands plugins skills; do
+        if [ -d "$WORKSPACE_ROOT/.agents/$subdir" ]; then
+            if [ ! -e "$WORKSPACE_ROOT/.opencode/$subdir" ]; then
+                ln -s "../.agents/$subdir" "$WORKSPACE_ROOT/.opencode/$subdir"
+                echo "Created symlink: .opencode/$subdir -> .agents/$subdir"
+            elif [ -L "$WORKSPACE_ROOT/.opencode/$subdir" ]; then
+                echo "Symlink .opencode/$subdir already exists"
+            fi
+        fi
+    done
+else
+    echo "Warning: .agents directory not found, skipping symlinks"
+fi
+
 # Install project Python dependencies
 if [ -f "pyproject.toml" ]; then
     echo "Installing Python dependencies with uv..."
