@@ -42,7 +42,7 @@ RUN apt-get update && apt-get install -y \
 # Install Claude Code CLI if requested (as root, then move to system path)
 RUN if [ "$INSTALL_CLAUDE_CODE" = "true" ]; then \
     curl -fsSL https://claude.ai/install.sh | bash \
-    && mv /root/.claude/local/claude /usr/local/bin/claude; \
+    && mv /root/.local/bin/claude /usr/local/bin/claude; \
     fi
 
 # Install OpenCode if requested
