@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = process.env.PORT ?? "5174";
+const PORT = process.env.PORT ?? "35807";
 const HOST = process.env.HOST ?? "127.0.0.1";
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://${HOST}:${PORT}`;
 

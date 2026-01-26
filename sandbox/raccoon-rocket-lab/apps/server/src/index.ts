@@ -23,7 +23,7 @@ const app = new Hono()
 // Export app type for Hono RPC client
 export type AppType = typeof app;
 
-const port = Number(process.env.PORT) || 3001;
+const port = Number(process.env.PORT) || 35800;
 const hostname = process.env.HOST || "localhost";
 console.log(`Server running at http://${hostname}:${port}`);
 

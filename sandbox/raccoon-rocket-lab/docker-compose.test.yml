@@ -10,12 +10,12 @@ services:
       context: .
       dockerfile: Dockerfile.server
     ports:
-      - "3001:3001"
+      - "35800:35800"
     environment:
       - HOST=0.0.0.0
-      - PORT=3001
+      - PORT=35800
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:35800/api/health"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -28,17 +28,17 @@ services:
       context: .
       dockerfile: Dockerfile.client
     ports:
-      - "5173:5173"
+      - "35806:35806"
     environment:
       - HOST=0.0.0.0
-      - PORT=5173
-      - VITE_API_URL=http://server:3001
-      - VITE_API_PROXY_TARGET=http://server:3001
+      - PORT=35806
+      - VITE_API_URL=http://server:35800
+      - VITE_API_PROXY_TARGET=http://server:35800
     depends_on:
       server:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      test: ["CMD", "curl", "-f", "http://localhost:35806"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -52,7 +52,7 @@ services:
       client:
         condition: service_healthy
     environment:
-      - PLAYWRIGHT_BASE_URL=http://client:5173
+      - PLAYWRIGHT_BASE_URL=http://client:35806
     volumes:
       - ./apps/client/tests:/app/tests:ro
       - ./apps/client/playwright.config.ts:/app/playwright.config.ts:ro

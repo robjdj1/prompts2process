@@ -1,6 +1,6 @@
 import type { FlightResult, RocketDesign, RocketDesignInput } from "@raccoon-rocket-lab/shared";
 
-const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:35800";
 
 export async function saveRocketDesign(design: RocketDesignInput): Promise<RocketDesign> {
   const res = await fetch(`${baseUrl}/api/rockets`, {

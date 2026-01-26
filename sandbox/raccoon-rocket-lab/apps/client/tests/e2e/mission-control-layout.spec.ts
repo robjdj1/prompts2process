@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Mission Control Layout", () => {
   test("observation window and raccoon do not overlap", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const observationWindow = page.getByRole("region", { name: /observation window/i });
     const raccoon = page.getByRole("img", { name: /raccoon/i });
@@ -29,7 +29,7 @@ test.describe("Mission Control Layout", () => {
   });
 
   test("no scrolling in mission control panel", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const missionControl = page.getByRole("region", { name: /mission control/i });
     const scrollHeight = await missionControl.evaluate((el) => el.scrollHeight);
@@ -39,7 +39,7 @@ test.describe("Mission Control Layout", () => {
   });
 
   test("raccoon takes bottom half of viewport", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const raccoon = page.getByRole("img", { name: /raccoon/i });
     const raccoonBox = await raccoon.boundingBox();
@@ -57,7 +57,7 @@ test.describe("Mission Control Layout", () => {
   });
 
   test("observation window takes top half of viewport", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const observationWindow = page.getByRole("region", { name: /observation window/i });
     const windowBox = await observationWindow.boundingBox();
@@ -75,7 +75,7 @@ test.describe("Mission Control Layout", () => {
   });
 
   test("no overflow in any container", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const containers = [
       { selector: ".split-viewport", name: "split viewport" },
@@ -116,7 +116,7 @@ test.describe("Mission Control Layout", () => {
   });
 
   test("raccoon image does not overflow container", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const raccoon = page.getByRole("img", { name: /raccoon/i });
     const raccoonBox = await raccoon.boundingBox();
@@ -140,7 +140,7 @@ test.describe("Mission Control Layout", () => {
   });
 
   test("rocket preview does not overflow observation window", async ({ page }) => {
-    await page.goto("http://localhost:5173");
+    await page.goto("/");
 
     const rocket = page.getByRole("img", { name: /rocket preview/i });
     const rocketBox = await rocket.boundingBox();

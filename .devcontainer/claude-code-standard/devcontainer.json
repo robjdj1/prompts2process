@@ -1,5 +1,6 @@
 {
   "name": "Claude Code (Standard)",
+  "initializeCommand": "mkdir -p ~/.claude",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": "..",
@@ -10,6 +11,7 @@
   "mounts": [
     "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind"
   ],
+  "forwardPorts": [35800, 35806],
   "postCreateCommand": "bash .devcontainer/claude-code-standard/post-create.sh",
   "customizations": {
     "vscode": {

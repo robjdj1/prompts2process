@@ -1,5 +1,6 @@
 {
   "name": "Both Agents (Workshop)",
+  "initializeCommand": "mkdir -p ~/.claude ~/.config/opencode ~/.local/share/opencode",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": "..",
@@ -13,6 +14,7 @@
     "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind",
     "source=${localEnv:HOME}/.local/share/opencode,target=/home/vscode/.local/share/opencode,type=bind"
   ],
+  "forwardPorts": [35800, 35806],
   "postCreateCommand": "bash .devcontainer/both-agents/post-create.sh",
   "customizations": {
     "vscode": {

@@ -15,7 +15,7 @@ WORKDIR /app/apps/server
 # Build the server
 RUN bun run build
 
-EXPOSE 3001
+EXPOSE 35800
 
 # Run the server with remote binding enabled
 CMD ["bun", "run", "src/index.ts"]

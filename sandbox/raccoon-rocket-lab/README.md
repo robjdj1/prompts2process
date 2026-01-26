@@ -54,8 +54,8 @@ The monorepo uses Bun workspaces with Turborepo for task orchestration.
 
 ### Ports
 
-- **Client**: http://localhost:5173
-- **Server**: http://localhost:3001
+- **Client**: http://localhost:35806
+- **Server**: http://localhost:35800
 
 ### Key Commands
 
@@ -90,7 +90,7 @@ The `^build` dependency ensures packages build in correct order:
 ### Health Check
 
 ```bash
-curl http://localhost:3001/api/health
+curl http://localhost:35800/api/health
 ```
 
 Response:

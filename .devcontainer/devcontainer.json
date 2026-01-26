@@ -1,0 +1,3 @@
+{
+  "extends": "./both-agents/devcontainer.json"
+}
