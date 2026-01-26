@@ -33,9 +33,11 @@ export function calculateThrust(fuelAmount: number): number[] {
 }
 
 export function calculateDrag(velocity: number, noseCone: NoseCone, bodyDiameter: number): number {
-  // Note: velocity === 0 check removed - 0^2 = 0 mathematically
   const cd = DRAG_COEFFICIENTS[noseCone];
-  const area = Math.PI * (bodyDiameter / 2) ** 2;
+  // Scale bodyDiameter from UI units (2-5) to realistic rocket radius in meters
+  // A bodyDiameter of 2 corresponds to ~0.05m (5cm) diameter, 5 to ~0.125m (12.5cm)
+  const scaledDiameter = bodyDiameter * 0.025;
+  const area = Math.PI * (scaledDiameter / 2) ** 2;
   const airDensity = 1.225;
 
   return 0.5 * airDensity * cd * area * velocity ** 2;

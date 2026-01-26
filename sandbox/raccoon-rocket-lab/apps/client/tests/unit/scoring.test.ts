@@ -1,5 +1,8 @@
+import type { RocketDesignInput } from "@raccoon-rocket-lab/shared";
 import { describe, expect, test } from "vitest";
+import { simulateFlight } from "../../src/lib/physics";
 import { calculateScore } from "../../src/lib/scoring";
+import { calculateStabilityMargin, getStabilityRating } from "../../src/lib/stability";
 
 describe("calculateScore", () => {
   describe("altitude affects score", () => {
@@ -16,9 +19,9 @@ describe("calculateScore", () => {
     });
 
     test("altitude has diminishing returns at very high values", () => {
-      const at2000 = calculateScore(2000, "stable", 5);
+      const at400 = calculateScore(400, "stable", 5);
       const at100000 = calculateScore(100000, "stable", 5);
-      expect(at2000).toBe(at100000);
+      expect(at400).toBe(at100000);
     });
   });
 
@@ -81,8 +84,8 @@ describe("calculateScore", () => {
     });
 
     test("perfect conditions produce maximum possible score", () => {
-      const perfectScore = calculateScore(2000, "stable", 0);
-      const lessPerfectScore = calculateScore(1500, "stable", 2);
+      const perfectScore = calculateScore(400, "stable", 0);
+      const lessPerfectScore = calculateScore(300, "stable", 2);
       expect(perfectScore).toBeGreaterThanOrEqual(lessPerfectScore);
       expect(perfectScore).toBeLessThanOrEqual(100);
     });
@@ -129,16 +132,42 @@ describe("calculateScore", () => {
 
   describe("component interactions", () => {
     test("all three factors contribute to final score", () => {
-      const baseline = calculateScore(500, "stable", 5);
+      const baseline = calculateScore(200, "stable", 5);
 
-      const higherAltitude = calculateScore(1000, "stable", 5);
+      const higherAltitude = calculateScore(350, "stable", 5);
       expect(higherAltitude).toBeGreaterThan(baseline);
 
-      const betterLanding = calculateScore(500, "stable", 2);
+      const betterLanding = calculateScore(200, "stable", 2);
       expect(betterLanding).toBeGreaterThan(baseline);
 
-      const worseStability = calculateScore(500, "unstable", 5);
+      const worseStability = calculateScore(200, "unstable", 5);
       expect(worseStability).toBeLessThan(baseline);
+    });
+  });
+
+  describe("physics integration", () => {
+    test("optimal design achieves score above 90", () => {
+      const design: RocketDesignInput = {
+        finSize: 2,
+        finCount: 4,
+        fuelAmount: 50,
+        noseCone: "pointed",
+        bodyDiameter: 2,
+        parachuteSize: 30,
+      };
+
+      const result = simulateFlight(design);
+      const margin = calculateStabilityMargin(
+        design.finSize,
+        design.finCount,
+        design.bodyDiameter,
+      );
+      const rating = getStabilityRating(margin);
+      const recoveryPhase = result.phases.find((p) => p.phase === "recovery");
+      const landingSpeed = Math.abs(recoveryPhase?.velocity ?? 0);
+      const score = calculateScore(result.maxAltitude, rating, landingSpeed);
+
+      expect(score).toBeGreaterThan(90);
     });
   });
 });

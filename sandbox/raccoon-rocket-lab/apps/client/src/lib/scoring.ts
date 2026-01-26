@@ -8,7 +8,7 @@ const STABILITY_BONUSES: Record<StabilityRating, number> = {
 
 const MAX_ALTITUDE_POINTS = 50;
 const MAX_LANDING_POINTS = 25;
-const MAX_ALTITUDE_REFERENCE = 2000;
+const MAX_ALTITUDE_REFERENCE = 400;
 const IDEAL_LANDING_SPEED = 5;
 
 export function calculateScore(
