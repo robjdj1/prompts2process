@@ -9,9 +9,35 @@ Spec-Writer → Isolated-Test-Writer → Implementation → Mutation → Slop-Re
 (requirements)    (failing tests)      (pass tests)    (verify)    (quality)
 ```
 
+## Workflow Overview
+
+This workflow enforces TDD discipline through three specialized agents with mechanical path restrictions. Each agent operates in its own context with hard boundaries that prevent contamination.
+
+```mermaid
+flowchart TD
+    A[Requirements] --> B[spec-writer]
+    B --> C[Spec]
+    C --> D[isolated-test-writer]
+    D --> E[Tests RED]
+    E --> F[Implementation]
+    F --> G[Tests GREEN]
+    G --> H[Mutation]
+    H --> I[slop-reviewer]
+    I --> J[COMMIT]
+
+    style B fill:#3498db,color:#fff
+    style D fill:#3498db,color:#fff
+    style I fill:#3498db,color:#fff
+    style E fill:#e74c3c,color:#fff
+    style G fill:#27ae60,color:#fff
+    style J fill:#2ecc71,color:#000
+```
+
+The workflow guarantees that tests are written from requirements before any implementation exists, maintaining true RED → GREEN progression.
+
 Use a fast test runner, a mutation testing tool, and a formatter/linter to keep feedback tight. Commands vary by repo.
 
-## Phase 1: Spec with spec-writer
+## Phase 1: Specification (spec-writer)
 
 Spec-writer reads `docs/`, `specs/`, `requirements/`. FORBIDDEN: `src/`, `lib/`, `app/`. Reading implementation before specs documents bugs as features.
 
@@ -52,7 +78,7 @@ Skip specs for typos, constants, and obvious bugs. Use them for new features, co
 
 Hooks enforce this mechanically: `PreToolUse` blocks implementation reads. Instructions are best-effort; hooks are not.
 
-## Phase 2: Test writing with isolated-test-writer
+## Phase 2: Test Writing - RED Phase (isolated-test-writer)
 
 Write tests from requirements ONLY. Do not read implementation code.
 
@@ -183,7 +209,7 @@ describe("Requirement: FLIGHT-REQ-2 - Countdown before launch", () => {
 });
 ```
 
-The tests use a clever `advanceUntil()` helper that abstracts timing implementation:
+The tests use an `advanceUntil()` helper that abstracts timing implementation:
 
 ```typescript
 const advanceUntil = (condition: () => boolean, maxIterations = 100) => {
@@ -236,7 +262,7 @@ test("should throw UserNotFoundError when user not found", () => {
 
 The contaminated test makes the bug permanent. The isolated test catches it.
 
-## Phase 3: Implementation (GREEN)
+## Phase 3: Implementation - GREEN Phase
 
 Write minimum code to make tests pass. The general agent now has access to tests and implements functionality.
 
@@ -295,9 +321,9 @@ export function calculateScore(
 }
 ```
 
-No over-engineering. Direct implementation. Magic numbers acceptable (premature abstraction is worse). 41 tests verify correctness.
+Keep the implementation small and direct; avoid premature abstraction. 41 tests verify correctness.
 
-## Phase 4: Mutation testing
+## Phase 4: Mutation Testing - Verification
 
 After tests pass, verify they catch faults. Mutation testing introduces deliberate bugs. If tests still pass, they're weak.
 
@@ -335,7 +361,7 @@ Run mutation testing again. If the mutant dies, test quality improved.
 
 Missing test vs equivalent mutant: a survivor from `altitude * 0.5 → 0.6` indicates a missing test. A survivor from `i++ → ++i` is equivalent and can be accepted. Expect some equivalents.
 
-## Phase 5: Review with slop-test-reviewer
+## Phase 5: Quality Review (slop-test-reviewer)
 
 Slop-test-reviewer applies seven-pattern checklist: mock abuse, tautological assertions, existence-only checks, implementation mirroring, happy path only, copy-paste variations, variable amnesia.
 
@@ -394,7 +420,7 @@ test.each([
 });
 ```
 
-**When to use**: AI-generated tests, quick writes without review, surprisingly high mutation score (false positives from tautology). Takes 2-3 minutes. One caught pattern saves hours debugging.
+**When to use**: AI-generated tests, quick writes without review, surprisingly high mutation score (false positives from tautology). This review is short and often catches weak tests early.
 
 ## Real examples
 
@@ -432,7 +458,7 @@ describe("Score Calculation Requirements", () => {
 });
 ```
 
-Why 41 tests for a simple scoring function? Mutation testing demanded it.
+Why 41 tests for a simple scoring function? Mutation testing exposed the missing cases.
 
 Mutation testing revealed gaps:
 
@@ -501,13 +527,13 @@ advanceUntil(() => result.current.status === "landed");
 expect(result.current.status).toBe("landed");
 ```
 
-Test passes whether landing takes 3.7s or 8.2s. Timer intervals and physics step size can change without breaking tests.
+The test passes even if timing details change. Timer intervals and physics step size can change without breaking tests.
 
 ### Example 3: Infrastructure test
 
 Meta-testing: a config test validates mutation testing configuration. Tests verify the config exists, targets correct files, and excludes test files.
 
-Why? Configuration drift breaks mutation testing. Tests document required structure. CI fails fast if config is wrong. Pattern extends to ESLint, TypeScript, build configs.
+Why? Configuration drift breaks mutation testing. Tests document required structure. The test makes configuration drift visible early. Pattern extends to ESLint, TypeScript, build configs.
 
 ## When this workflow works
 
