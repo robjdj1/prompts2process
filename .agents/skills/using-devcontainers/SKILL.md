@@ -1,3 +1,8 @@
+---
+name: using-devcontainers
+description: Configure reproducible, containerized development environments using the Dev Container specification
+---
+
 # Using Dev Containers
 
 Configure reproducible, containerized development environments using the Dev Container specification.
