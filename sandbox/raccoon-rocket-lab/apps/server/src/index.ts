@@ -24,7 +24,7 @@ const app = new Hono()
 export type AppType = typeof app;
 
 const port = Number(process.env.PORT) || 35800;
-const hostname = process.env.HOST || "localhost";
+const hostname = process.env.HOST || "0.0.0.0";
 console.log(`Server running at http://${hostname}:${port}`);
 
 export default {
