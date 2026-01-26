@@ -65,7 +65,9 @@ dmypy.json
 # AI agent runtimes (output targets)
 .claude
 .opencode
-
+.codex
+.cursorrules
+.cline
 
 # Local development
 .local/

@@ -2,20 +2,20 @@
 
 Five phases: Spec → Test (RED) → Implement (GREEN) → Mutate → Review.
 
-AI tests document what code *does*. Human tests specify what code *should do*. This workflow maintains human control.
+AI-written tests tend to mirror implementation. Human-written tests should capture intent. This workflow keeps the source of truth in requirements rather than in code.
 
 ```
 Spec-Writer → Isolated-Test-Writer → Implementation → Mutation → Slop-Review → COMMIT
 (requirements)    (failing tests)      (pass tests)    (verify)    (quality)
 ```
 
-Sandbox uses: Vitest (<100ms), Stryker (mutation), Biome (<50ms linting). Commands: `make test`, `make mutation`.
+Use a fast test runner, a mutation testing tool, and a formatter/linter to keep feedback tight. Commands vary by repo.
 
-## Phase 1: Specification with spec-writer
+## Phase 1: Spec with spec-writer
 
 Spec-writer reads `docs/`, `specs/`, `requirements/`. FORBIDDEN: `src/`, `lib/`, `app/`. Reading implementation before specs documents bugs as features.
 
-**EARS notation** structures requirements:
+EARS notation helps structure requirements:
 
 - **Ubiquitous**: "The system shall..."
 - **Event-driven**: "When [event], the system shall..."
@@ -23,7 +23,7 @@ Spec-writer reads `docs/`, `specs/`, `requirements/`. FORBIDDEN: `src/`, `lib/`,
 - **Unwanted behavior**: "If [condition], the system shall..."
 - **Optional feature**: "Where [feature enabled], the system shall..."
 
-Example from sandbox scoring requirements:
+Example scoring requirements:
 
 ```yaml
 SCORE-REQ-1: Score Calculation
@@ -34,7 +34,7 @@ SCORE-REQ-1: Score Calculation
   SCORE-REQ-1.5: If landing speed exceeds safe threshold, the score shall be reduced
 ```
 
-**Given/When/Then acceptance criteria** make requirements testable:
+Given/When/Then acceptance criteria make requirements testable:
 
 ```yaml
 SCORE-REQ-1.1:
@@ -48,15 +48,15 @@ SCORE-REQ-1.3:
   Then: Higher altitude rocket has higher score
 ```
 
-**When to skip**: Typos, constants, obvious bugs don't need formal specs. Use for new features, complex logic, security code, team alignment.
+Skip specs for typos, constants, and obvious bugs. Use them for new features, complex logic, security-sensitive code, or team alignment.
 
-**Hook enforcement**: PreToolUse hooks block implementation reads mechanically. Instructions fail probabilistically; hooks work deterministically.
+Hooks enforce this mechanically: `PreToolUse` blocks implementation reads. Instructions are best-effort; hooks are not.
 
-## Phase 2: Test Writing with isolated-test-writer
+## Phase 2: Test writing with isolated-test-writer
 
 Write tests from requirements ONLY. Do not read implementation code.
 
-**The isolated-test-writer agent** enforces context isolation through strict path boundaries:
+The isolated-test-writer agent enforces context isolation through strict path boundaries:
 
 **ALLOWED**: `tests/`, `specs/`, `docs/`, `requirements/`, `*.md`, `*.spec.*`, `*.test.*`, test utilities, fixtures
 
@@ -64,12 +64,12 @@ Write tests from requirements ONLY. Do not read implementation code.
 
 **Exception**: Reading public API signatures from `.d.ts` type definition files is acceptable.
 
-This is the RED phase of TDD. Tests MUST fail because no implementation exists yet. If a test passes immediately, either:
+This is the RED phase of TDD. Tests should fail because no implementation exists yet. If a test passes immediately, either:
 1. Implementation already exists (not greenfield development)
 2. Test is checking the wrong thing (tautological assertion)
 3. Test has a bug
 
-**Given/When/Then structure** keeps tests readable:
+Given/When/Then structure keeps tests readable:
 
 ```typescript
 describe("Requirement: SCORE-REQ-1.3 - Higher altitude produces higher score", () => {
@@ -90,7 +90,7 @@ describe("Requirement: SCORE-REQ-1.3 - Higher altitude produces higher score", (
 });
 ```
 
-**Real example from sandbox** - `scoring.test.ts` (41 tests, boundary coverage):
+Example test structure (boundary coverage).
 
 ```typescript
 describe("Score Calculation Requirements", () => {
@@ -136,7 +136,7 @@ describe("Score Calculation Requirements", () => {
 
 Tests organized by requirement ID. Parameterized for boundaries. Behavioral assertions (higher/lower), not exact values.
 
-**Integration test example** - `useFlight.test.ts` (470 lines, zero mocks):
+Integration test example (zero mocks).
 
 ```typescript
 /**
@@ -174,10 +174,10 @@ describe("Requirement: FLIGHT-REQ-2 - Countdown before launch", () => {
     const { result } = renderHook(() => useFlight(defaultRocket));
     act(() => result.current.launch());
 
-    act(() => jest.advanceTimersByTime(1000));
+    act(() => vi.advanceTimersByTime(1000));
     expect(result.current.countdown).toBe(2);
 
-    act(() => jest.advanceTimersByTime(1000));
+    act(() => vi.advanceTimersByTime(1000));
     expect(result.current.countdown).toBe(1);
   });
 });
@@ -189,7 +189,7 @@ The tests use a clever `advanceUntil()` helper that abstracts timing implementat
 const advanceUntil = (condition: () => boolean, maxIterations = 100) => {
   let iterations = 0;
   while (!condition() && iterations < maxIterations) {
-    act(() => jest.advanceTimersByTime(100));
+    act(() => vi.advanceTimersByTime(100));
     iterations++;
   }
   if (iterations >= maxIterations) {
@@ -209,17 +209,11 @@ test("flight eventually lands", () => {
 
 This abstraction prevents tests from breaking when timing implementation changes. Tests care about "eventually lands," not "lands after exactly 8.3 seconds."
 
-**When to use isolated-test-writer vs general agent**:
+When to use isolated-test-writer vs a general agent:
 
-Use isolated-test-writer when:
-- Writing tests for new features (no implementation exists)
-- Retrofitting tests onto legacy code (resist reading implementation)
-- Security-critical code (want tests from threat model, not existing code)
+Use isolated-test-writer for new features, legacy test retrofits where you want to avoid reading code, and security-critical work where requirements must drive tests.
 
-Use general agent when:
-- Writing tests for bug fixes (need to read failing code to understand bug)
-- Characterization tests (explicitly documenting existing behavior)
-- Refactoring (tests verify behavior doesn't change)
+Use a general agent for bug fixes (where you need to read the failing code), characterization tests, and refactoring where the goal is to lock in existing behavior.
 
 **Common pitfall - contamination example**:
 
@@ -246,11 +240,11 @@ The contaminated test makes the bug permanent. The isolated test catches it.
 
 Write minimum code to make tests pass. The general agent now has access to tests and implements functionality.
 
-This is the GREEN phase. Tests go from failing (red) to passing (green). The goal is simplest implementation that satisfies requirements as verified by tests.
+This is the GREEN phase: tests go from failing (red) to passing (green). The goal is the simplest implementation that satisfies requirements as verified by tests.
 
 General agent reads tests and implements. Specialized agents (spec-writer, isolated-test-writer) finished maintaining isolation.
 
-**Warning signs** indicate when AI development is drifting:
+Warning signs that AI development is drifting:
 
 | Warning Sign | What It Looks Like | Why It Happens | Recovery |
 |--------------|-------------------|----------------|----------|
@@ -303,50 +297,15 @@ export function calculateScore(
 
 No over-engineering. Direct implementation. Magic numbers acceptable (premature abstraction is worse). 41 tests verify correctness.
 
-## Phase 4: Mutation Testing with Stryker
+## Phase 4: Mutation testing
 
 After tests pass, verify they catch faults. Mutation testing introduces deliberate bugs. If tests still pass, they're weak.
 
-**Based on actual sandbox config** - `stryker.config.mjs`:
+Target specific files: new code, complex logic, security-sensitive paths. Mutating everything is expensive.
 
-```javascript
-export default {
-  packageManager: "bun",
-  mutate: [
-    "src/lib/*.ts",
-    "src/hooks/useFlight.ts",
-    "!**/*.test.ts",
-    "!**/*.spec.ts"
-  ],
-  testRunner: "vitest",
-  thresholds: {
-    high: 80,
-    low: 70,
-    break: 70
-  },
-  plugins: [
-    "@stryker-mutator/vitest-runner",
-    "@stryker-mutator/typescript-checker"
-  ],
-  reporters: ["html", "clear-text", "progress"],
-  htmlReporter: {
-    reportDir: "reports/mutation"
-  },
-  coverageAnalysis: "perTest"
-};
-```
+Mutation reports show which mutants survived and which tests ran.
 
-**Thresholds**: <70% breaks build, 80%+ is high quality. Below 70% too many bugs slip through. Above 80% diminishing returns (equivalent mutants, unreachable edge cases).
-
-**Target specific files**: New code, complex logic, security-sensitive paths. Mutating everything is expensive. Sandbox targets `src/lib/*.ts` and `src/hooks/useFlight.ts`.
-
-**Run**: `make mutation` → `cd apps/client && bun stryker run`
-
-Output: Killed/Survived/NoCovarage/Timeout counts, mutation score percentage.
-
-**Reports**: `reports/mutation/index.html` shows score by file, survived mutants highlighted, tests run per mutant.
-
-**Survivor example**:
+Survivor example:
 
 ```typescript
 // Original
@@ -360,7 +319,7 @@ if (altitude <= 0) return 0;  // Changed < to <=
 // Tests only check negative values and positive values
 ```
 
-**Iterative test improvement** - survivors reveal missing tests:
+Iterative test improvement: survivors reveal missing tests.
 
 ```typescript
 // Mutation reveals gap: no test for altitude=0
@@ -374,19 +333,17 @@ describe("SCORE-REQ-1.2: Score bounds - boundary cases", () => {
 
 Run mutation testing again. If the mutant dies, test quality improved.
 
-**Missing test vs equivalent mutant**: Survivor `altitude * 0.5 → 0.6` reveals missing test. Survivor `i++ → ++i` is equivalent (accept it). Stryker auto-detects many equivalents. 10-20% survivors normal.
-
-**Cost**: 10× slower than tests. Run manually before PRs, not every commit. Reserve CI for critical paths (auth, payments).
+Missing test vs equivalent mutant: a survivor from `altitude * 0.5 → 0.6` indicates a missing test. A survivor from `i++ → ++i` is equivalent and can be accepted. Expect some equivalents.
 
 ## Phase 5: Review with slop-test-reviewer
 
 Slop-test-reviewer applies seven-pattern checklist: mock abuse, tautological assertions, existence-only checks, implementation mirroring, happy path only, copy-paste variations, variable amnesia.
 
-**Detection**: Mock count > assertions. Only `toHaveProperty` checks. No `toThrow` tests. 10+ identical test structures.
+Detection signals: mock count > assertions, only `toHaveProperty` checks, no `toThrow` tests, or 10+ identical test structures.
 
-**Remediation examples**:
+Remediation examples:
 
-**Mock Abuse - before/after**:
+Mock abuse - before/after:
 
 ```typescript
 // BEFORE (slop)
@@ -439,15 +396,11 @@ test.each([
 
 **When to use**: AI-generated tests, quick writes without review, surprisingly high mutation score (false positives from tautology). Takes 2-3 minutes. One caught pattern saves hours debugging.
 
-## Real Examples from Sandbox
-
-The sandbox application demonstrates these patterns in production code.
+## Real examples
 
 ### Example 1: scoring.ts + scoring.test.ts
 
-**41 tests with boundary coverage, mutation-focused**
-
-File: `sandbox/raccoon-rocket-lab/apps/client/tests/unit/scoring.test.ts`
+41 tests with boundary coverage, mutation-focused.
 
 Test organization:
 
@@ -481,9 +434,9 @@ describe("Score Calculation Requirements", () => {
 
 Why 41 tests for a simple scoring function? Mutation testing demanded it.
 
-**Mutation testing revealed gaps**:
+Mutation testing revealed gaps:
 
-Initial version had 12 tests, 58% mutation score. Survivors:
+Initial version had fewer tests. Survivors:
 
 ```typescript
 // Survivor 1: Boundary mutation
@@ -524,9 +477,9 @@ test.each([
 });
 ```
 
-After iteration: 41 tests, 87% mutation score.
+After iteration: expanded test coverage.
 
-**What makes these tests mutation-resistant**:
+What makes these tests mutation-resistant:
 
 - Boundary value testing (0, 1, max, max+1)
 - Parameterized tests catch arithmetic mutations
@@ -535,39 +488,37 @@ After iteration: 41 tests, 87% mutation score.
 
 ### Example 2: useFlight.ts + useFlight.test.ts
 
-**470-line integration test, zero mocks**
+470-line integration test, zero mocks.
 
-File: `sandbox/raccoon-rocket-lab/apps/client/tests/unit/useFlight.test.ts`
+No mocks. Tests use real rendering and timers. Mocking state and timers would test mocks, not hook behavior.
 
-No mocks. Tests use real React rendering, Jest fake timers, real physics. Mocking React state + timers + physics would test mocks, not hook behavior.
+Structure: every `describe` starts with "Requirement: [ID] - [description]". 8 requirements × 3-8 tests each.
 
-**Structure**: Every `describe` starts with "Requirement: [ID] - [description]". 8 requirements × 3-8 tests each.
-
-**Timing abstraction** - `advanceUntil` helper:
+Timing abstraction: the `advanceUntil` helper.
 
 ```typescript
 advanceUntil(() => result.current.status === "landed");
 expect(result.current.status).toBe("landed");
 ```
 
-Test passes whether landing takes 3.7s or 8.2s. Timer intervals and physics step size can change without breaking tests. Mutation score: 82%.
+Test passes whether landing takes 3.7s or 8.2s. Timer intervals and physics step size can change without breaking tests.
 
-### Example 3: Infrastructure Test
+### Example 3: Infrastructure test
 
-**Meta-testing** - `config.test.ts` validates Stryker configuration. Tests verify config file exists, uses Vitest, targets correct files, excludes test files.
+Meta-testing: a config test validates mutation testing configuration. Tests verify the config exists, targets correct files, and excludes test files.
 
 Why? Configuration drift breaks mutation testing. Tests document required structure. CI fails fast if config is wrong. Pattern extends to ESLint, TypeScript, build configs.
 
-## When This Workflow Works
+## When this workflow works
 
-**Use for**: New features with clear requirements. Complex logic (scoring, parsers, state machines). Security-critical code (auth, crypto, validation). Team collaboration (specs communicate intent). Refactoring legacy code.
+Use it for new features with clear requirements, complex logic (scoring, parsers, state machines), security-critical code (auth, crypto, validation), team collaboration, and refactoring legacy code.
 
-**Skip for**: Trivial changes (typos, constants). Obvious fixes. Exploratory spikes. Rapidly changing requirements. Prototype code.
+Skip it for trivial changes (typos, constants), obvious fixes, exploratory spikes, rapidly changing requirements, or prototype code.
 
-**Adapt for**: Different tools (pytest + mutmut, JUnit + pitest, go test + go-mutesting). Different team preferences (mutation-first, property-based). Different domains (medical devices need higher rigor). Different project phases (early development skips mutation, mature products need 90%+ scores).
+Adapt it for different tools (pytest + mutmut, JUnit + pitest, go test + go-mutesting), team preferences (mutation-first, property-based), domains (medical devices need higher rigor), and project phases (early development skips mutation, mature products need 90%+ scores).
 
 Principles transfer: context isolation, forcing functions, mutation verification.
 
 ## Next Steps
 
-Examine `raccoon-rocket-lab` sandbox for working patterns. Try workflow on a small feature. Notice where it helps and where it creates friction. Combine with other approaches (mutation-first, property-based) as needed.
+Try the workflow on a small feature. Notice where it helps and where it creates friction. Combine with other approaches (mutation-first, property-based) as needed.

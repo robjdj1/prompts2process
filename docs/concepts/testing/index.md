@@ -1,70 +1,55 @@
 # Testing Concepts for AI-Assisted Development
 
-AI generates tests faster than humans review them. Research shows **0.4% of AI-generated tests provide genuine verification** ([Wireframe.today](https://www.wireframe.today/quality-assurance/ai-generated-unit-tests-failure-case-study)). The rest executes code without verifying correctness.
+AI can generate tests faster than humans can review them. In practice, many AI-generated tests execute code without checking correctness.
 
-This creates the core problem: AI documents what code *does*. Humans specify what code *should do*. When AI reads implementation before writing tests, bugs become features in the test suite.
+The practical risk is simple: AI tends to document what code *does*, while humans need tests that specify what code *should do*. If AI reads implementation before writing tests, existing bugs can become test expectations.
 
-## The False Confidence Gap
 
-Code with 84% coverage but 46% mutation score reveals the gap ([KeelCode analysis](https://keelcode.dev/blog/ai-tests-safety-illusion)). That 38-point difference is where bugs hide - tests that execute lines without catching faults.
 
-Coverage: "This line ran."
-Mutation: "This test caught a deliberate bug."
+## Approaches when using AI
 
-The gap shows tests that pass when you break the code.
+Several approaches work, depending on what you are trying to validate.
 
-## Testing Approaches with AI
+- TDD + mutation (this workshop): write failing tests from requirements, implement to pass, then verify with mutation testing. Works well for new features with clear requirements and strong isolation rules.
+- Mutation-first: implement code, generate mutants, and add tests to kill survivors. Useful for characterizing existing code.
+- Property-based: define invariants and generate randomized inputs. Best for algorithms and data structures.
+- Approval/snapshot: capture current behavior and review diffs. Useful for refactoring and legacy code.
+- REPL-driven: explore behavior interactively, then capture cases as tests. Useful when learning a new domain.
 
-Multiple valid approaches exist. Choose based on context and constraints.
+You can mix these; for example, TDD for a feature and property-based tests inside its core algorithm.
 
-**TDD + Mutation** (this workshop): Write failing tests from requirements, implement to pass, verify with mutation testing. Custom agents enforce context isolation. Best for new features with clear requirements.
+## Why this workshop uses TDD + mutation
 
-**Mutation-First**: Implement code, generate mutants, write tests to kill survivors. Iterate until mutation score hits threshold. Best for characterizing existing code.
+The workshop emphasizes human control in fast AI-assisted cycles. Without checkpoints, AI can add unrequested behavior, miss edge cases, or remove tests that fail.
 
-**Property-Based**: Define invariants, generate randomized inputs, shrink failures to minimal cases. Tools: Hypothesis (Python), fast-check (TypeScript). Best for algorithms and data structures.
+Context isolation is the main guardrail. The spec-writer reads requirements but not implementation. The isolated-test-writer reads specs but not code. Implementation happens after tests exist.
 
-**Approval/Snapshot**: Capture current behavior, verify against snapshots, review diffs on change. Best for refactoring and legacy code.
+Mutation testing then exposes weak verification by revealing survivors that tests did not catch.
 
-**REPL-Driven**: Explore behavior interactively, capture cases as tests. Best for exploratory work in unfamiliar domains.
+Specialized agents enforce the workflow. Spec-writer prevents implementation reads, isolated-test-writer blocks contamination, and slop-test-reviewer flags anti-patterns.
 
-These combine. Use TDD for features, property-based for algorithms within those features.
+Fast feedback keeps the loop tolerable. The examples later in this section show the style in practice.
 
-## Why TDD + Mutation for This Workshop
+## Choosing test types
 
-Forcing functions keep humans in control during rapid AI generation. Without checkpoints, features appear that weren't requested, edge cases get ignored, tests disappear when they fail.
+| Type        | Purpose                             | Speed  | Example                            | AI Weakness                       |
+|-------------|-------------------------------------|--------|------------------------------------|-----------------------------------|
+| Unit        | Single function behavior            | Fast   | `calculateScore(100, "stable", 5)` | Over-mocks, misses invariants     |
+| Integration | Component contracts                 | Medium | API + database + validation        | Weak error cases                  |
+| E2E         | User workflows                      | Slow   | Launch rocket, see score, reset    | Brittle selectors                 |
+| Property    | Invariants across randomized inputs | Medium | Score always 0-100                 | Identifying meaningful properties |
 
-Context isolation prevents contamination. The spec-writer reads requirements but never implementation. The isolated-test-writer reads specs but never code. General agents implement only after tests exist.
+Test pyramid guidance: most tests should be unit and integration, with a small number of E2E tests for critical paths. AI can generate E2E tests quickly; keep them limited because they are slow and brittle.
 
-Mutation testing exposes quality gaps. One analysis: 84% coverage, 46% mutation score. 38 points where bugs hide. Run `make mutation` in sandbox to see real thresholds (70% breaks build, 80% is high quality).
-
-Custom agents enforce disciplines. Spec-writer blocks implementation reads. Isolated-test-writer blocks contamination. Slop-test-reviewer catches anti-patterns. General agents drift; specialized agents enforce.
-
-Fast tooling makes tight loops practical. Vitest: <100ms test runs. Stryker: incremental mutation testing. Biome: <50ms linting. Compare to 40-second test suites that developers skip.
-
-Economics: 50 edits × 2s wait = 100s blocked per session. Fast tools remove friction. Slow tools kill TDD adoption.
-
-Real examples in sandbox: `scoring.test.ts` has 41 tests with boundary coverage. `useFlight.test.ts` runs 470 lines with zero mocks. Mutation testing enforces 70% threshold. Infrastructure tests validate config.
-
-## Test Type Decision Framework
-
-| Type | Purpose | Speed | Example | AI Weakness |
-|------|---------|-------|---------|-------------|
-| Unit | Single function behavior | <10ms | `calculateScore(100, "stable", 5)` | Over-mocks, misses invariants |
-| Integration | Component contracts | 100ms-1s | API + database + validation | Weak error cases |
-| E2E | User workflows | 2-10s | Launch rocket, see score, reset | Brittle selectors |
-| Property | Invariants across randomized inputs | 10-100ms | Score always 0-100 | Identifying meaningful properties |
-
-**Test Pyramid**: 70-80% unit (fast feedback), 15-25% integration (contracts), 5-10% E2E (critical paths). AI generates thousands of E2E tests easily - resist. They're slow, brittle, hide failure sources.
-
-**Decision triggers**:
+Decision triggers:
 - Verifying business logic? → Unit + property-based
 - Verifying component interactions? → Integration with real dependencies
-- Verifying user experience? → E2E with Playwright
+- Verifying user experience? → E2E with browser automation
 - Verifying invariants? → Property-based with generators
 
-## Common Anti-Patterns
+## Common failure modes
 
-Seven patterns reveal AI slop. The slop-test-reviewer agent detects these.
+Patterns that often show up in AI-written tests; the slop-test-reviewer agent looks for them.
 
 **Mock abuse**: Assertions verify mocked values.
 ```typescript
@@ -99,9 +84,9 @@ Detection: Mock count > assertion count. Only `toHaveProperty` checks. No `toThr
 
 Remediation details in [tdd-example-workflow.md](./tdd-example-workflow.md).
 
-## Mutation Testing Baseline
+## Mutation testing basics
 
-Mutation testing introduces deliberate faults. If tests pass, they don't verify correctness.
+Mutation testing introduces deliberate faults. If tests still pass, verification is weak.
 
 **Mechanics**:
 1. Change `<` to `<=` in source
@@ -109,10 +94,6 @@ Mutation testing introduces deliberate faults. If tests pass, they don't verify 
 3. Tests fail → mutant killed (good)
 4. Tests pass → mutant survived (weak test)
 5. Score = killed / total
-
-**Workshop thresholds** (from sandbox):
-- <70%: Build breaks
-- 80%+: High quality
 
 **Example**:
 ```typescript
@@ -129,21 +110,13 @@ expect(isValid(0)).toBe(false); // Passes both
 expect(isValid(1)).toBe(true); // Fails mutant
 ```
 
-Integration: After tests pass, run `make mutation`. Survivors reveal missing tests. Feed to AI for targeted generation. Iterate to threshold.
+Integration: after tests pass, run mutation testing. Survivors point to missing tests.
 
-Cost: Mutation testing is expensive (10× slower). Run manually before PRs, not on every commit. Reserve CI mutation for critical paths (auth, payments).
+## How this fits the workshop
 
-## Integration with Workshop Concepts
+The workflow relies on fast feedback tools ([validation concepts](../validation/index.md)) and hard enforcement via hooks ([hooks](../hooks/index.md)) to keep tests isolated from implementation.
 
-Fast feedback tools ([validation concepts](../validation/index.md)): Vitest <100ms vs 40s test suites. Stryker incremental mutation. Biome <50ms linting.
-
-Mechanical enforcement ([hooks](../hooks/index.md)): `PreToolUse` blocks implementation reads during test writing. `PostToolUse` auto-runs tests after edits. Event-driven enforcement beats "please don't" instructions.
-
-Workflow compression ([skills](../skills/index.md)): test-driving-with-ai skill packages procedures, warning signs, recovery patterns, research citations. Skills compress complex workflows.
-
-Specialized [subagents](../subagents.md): General agents drift. Spec-writer reads requirements, never implementation. Isolated-test-writer reads specs, never code. Slop-test-reviewer detects anti-patterns. Specialization creates enforcement.
-
-Instruction limits ([rules concepts](../rules/index.md)): "Don't read implementation" works 95% probabilistically. Hooks + agents work 100% deterministically. Physical enforcement, not advisory guidance.
+Workflow skills ([skills](../skills/index.md)) and specialized [subagents](../subagents.md) keep responsibilities separated and reduce drift. The [rules concepts](../rules/index.md) section explains why hard enforcement beats best-effort instructions.
 
 ## Next Steps
 
