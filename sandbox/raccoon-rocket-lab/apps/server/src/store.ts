@@ -176,8 +176,13 @@ export function getLeaderboard(limit: number): LeaderboardEntry[] {
   }));
 }
 
+// Leaderboard management
+export function clearLeaderboard(): void {
+  db.run("DELETE FROM flights");
+}
+
 // Utility for testing
 export function clearDatabase(): void {
-  db.run("DELETE FROM flights");
+  clearLeaderboard();
   db.run("DELETE FROM rockets");
 }

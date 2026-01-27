@@ -42,3 +42,10 @@ export async function getLeaderboard(limit = 10): Promise<LeaderboardEntry[]> {
   }
   return res.json();
 }
+
+export async function resetLeaderboard(): Promise<void> {
+  const res = await fetch(`${baseUrl}/api/leaderboard`, { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error("Failed to reset leaderboard");
+  }
+}

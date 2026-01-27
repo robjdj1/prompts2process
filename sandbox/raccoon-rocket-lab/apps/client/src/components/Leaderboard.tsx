@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { leaderboardQueries } from "../queries/leaderboard";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { leaderboardMutations, leaderboardQueries } from "../queries/leaderboard";
 import styles from "./Leaderboard.module.css";
 
 interface LeaderboardProps {
@@ -7,7 +7,21 @@ interface LeaderboardProps {
 }
 
 export function Leaderboard({ limit = 10 }: LeaderboardProps) {
+  const queryClient = useQueryClient();
   const { data: entries = [], isLoading: loading, error } = useQuery(leaderboardQueries.top(limit));
+
+  const resetMutation = useMutation({
+    ...leaderboardMutations.reset(),
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: ["leaderboard"] });
+    },
+  });
+
+  const handleReset = () => {
+    if (window.confirm("Are you sure you want to reset the leaderboard? This cannot be undone.")) {
+      resetMutation.mutate();
+    }
+  };
 
   if (loading) {
     return (
@@ -40,7 +54,18 @@ export function Leaderboard({ limit = 10 }: LeaderboardProps) {
 
   return (
     <div className={styles.container}>
-      <h3 className={styles.title}>Leaderboard</h3>
+      <div className={styles.header}>
+        <h3 className={styles.title}>Leaderboard</h3>
+        <button
+          type="button"
+          className={styles.resetButton}
+          onClick={handleReset}
+          disabled={resetMutation.isPending}
+          aria-label="Clear leaderboard"
+        >
+          {resetMutation.isPending ? "Clearing..." : "Clear"}
+        </button>
+      </div>
       <table className={styles.table}>
         <thead>
           <tr className={styles.headerRow}>

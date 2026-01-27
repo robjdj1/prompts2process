@@ -5,6 +5,7 @@ import type { FlightResult, RocketDesign } from "@raccoon-rocket-lab/shared";
 // Store functions to test (will fail until implemented)
 import {
   clearDatabase,
+  clearLeaderboard,
   getLeaderboard,
   getRecentFlights,
   getRecentRockets,
@@ -285,5 +286,47 @@ describe("getLeaderboard", () => {
     expect(leaderboard).toHaveLength(10);
     // Highest scores should be in the result
     expect(leaderboard[0].score).toBe(64); // 50 + 14
+  });
+});
+
+describe("clearLeaderboard", () => {
+  it("removes flights but preserves rockets", () => {
+    const rocket = { ...validRocket, id: crypto.randomUUID(), name: "Survivor" };
+    saveRocket(rocket);
+
+    const flight = createFlight(rocket.id);
+    saveFlight(flight, 85);
+
+    expect(getRecentFlights(10)).toHaveLength(1);
+    expect(getRocket(rocket.id)).not.toBeNull();
+
+    clearLeaderboard();
+
+    expect(getRecentFlights(10)).toHaveLength(0);
+    expect(getRocket(rocket.id)).not.toBeNull();
+    expect(getRocket(rocket.id)?.name).toBe("Survivor");
+  });
+
+  it("is idempotent on empty database", () => {
+    expect(() => clearLeaderboard()).not.toThrow();
+    expect(getLeaderboard(10)).toEqual([]);
+  });
+
+  it("removes flights from multiple rockets", () => {
+    const rocket1 = { ...validRocket, id: crypto.randomUUID(), name: "Rocket A" };
+    const rocket2 = { ...validRocket, id: crypto.randomUUID(), name: "Rocket B" };
+    saveRocket(rocket1);
+    saveRocket(rocket2);
+
+    saveFlight(createFlight(rocket1.id, { id: crypto.randomUUID() }), 70);
+    saveFlight(createFlight(rocket1.id, { id: crypto.randomUUID() }), 75);
+    saveFlight(createFlight(rocket2.id, { id: crypto.randomUUID() }), 80);
+
+    expect(getRecentFlights(10)).toHaveLength(3);
+
+    clearLeaderboard();
+
+    expect(getRecentFlights(10)).toHaveLength(0);
+    expect(getRecentRockets(10)).toHaveLength(2);
   });
 });

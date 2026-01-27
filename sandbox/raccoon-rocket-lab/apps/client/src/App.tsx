@@ -1,4 +1,5 @@
 import type { RocketDesignInput } from "@raccoon-rocket-lab/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import styles from "./App.module.css";
 import { LaunchPad } from "./components/LaunchPad";
@@ -19,6 +20,7 @@ const DEFAULT_DESIGN: RocketDesignInput = {
 };
 
 export default function App() {
+  const queryClient = useQueryClient();
   const [currentDesign, setCurrentDesign] = useState<RocketDesignInput>(DEFAULT_DESIGN);
   const savedRocketId = useRef<string | null>(null);
   const flight = useFlight();
@@ -69,13 +71,14 @@ export default function App() {
             success: result.success,
             score,
           });
+          await queryClient.refetchQueries({ queryKey: ["leaderboard"] });
         } catch (error) {
           console.error("Failed to log flight:", error);
         }
       };
       logFlight();
     }
-  }, [flight.phase, currentDesign, flight.result, flight.trajectory]);
+  }, [flight.phase, currentDesign, flight.result, flight.trajectory, queryClient]);
 
   const isLaunching = flight.phase === "countdown" || flight.phase === "flight";
 

@@ -244,3 +244,68 @@ describe("GET /api/leaderboard", () => {
     expect(data).toHaveLength(10);
   });
 });
+
+describe("DELETE /api/leaderboard", () => {
+  it("returns 204 and clears all entries", async () => {
+    const rocketRes = await app.request("/api/rockets", {
+      method: "POST",
+      body: JSON.stringify(validRocket),
+      headers: { "Content-Type": "application/json" },
+    });
+    const rocket = await rocketRes.json();
+
+    await app.request("/api/flights", {
+      method: "POST",
+      body: JSON.stringify(createFlight(rocket.id, 85)),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const beforeRes = await app.request("/api/leaderboard");
+    const beforeData = await beforeRes.json();
+    expect(beforeData).toHaveLength(1);
+
+    const deleteRes = await app.request("/api/leaderboard", { method: "DELETE" });
+    expect(deleteRes.status).toBe(204);
+
+    const afterRes = await app.request("/api/leaderboard");
+    const afterData = await afterRes.json();
+    expect(afterData).toEqual([]);
+  });
+
+  it("is idempotent on empty database", async () => {
+    const res = await app.request("/api/leaderboard", { method: "DELETE" });
+    expect(res.status).toBe(204);
+
+    const getRes = await app.request("/api/leaderboard");
+    const data = await getRes.json();
+    expect(data).toEqual([]);
+  });
+
+  it("allows new flights after reset", async () => {
+    const rocketRes = await app.request("/api/rockets", {
+      method: "POST",
+      body: JSON.stringify(validRocket),
+      headers: { "Content-Type": "application/json" },
+    });
+    const rocket = await rocketRes.json();
+
+    await app.request("/api/flights", {
+      method: "POST",
+      body: JSON.stringify(createFlight(rocket.id, 70)),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    await app.request("/api/leaderboard", { method: "DELETE" });
+
+    await app.request("/api/flights", {
+      method: "POST",
+      body: JSON.stringify(createFlight(rocket.id, 90)),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const res = await app.request("/api/leaderboard");
+    const data = await res.json();
+    expect(data).toHaveLength(1);
+    expect(data[0].score).toBe(90);
+  });
+});

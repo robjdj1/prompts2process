@@ -23,13 +23,60 @@
   max-width: 500px;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
 .title {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--color-accent-amber);
-  margin-bottom: var(--spacing-md);
-  text-align: center;
+  margin: 0;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.resetButton {
+  background: linear-gradient(180deg, #c44, #922);
+  border: var(--border-medium) solid;
+  border-color:
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow)
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 1px 1px 2px var(--color-bevel-highlight),
+    inset -1px -1px 2px var(--color-bevel-shadow);
+  color: var(--color-text-light);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  transition: all 0.1s ease;
+}
+
+.resetButton:hover:not(:disabled) {
+  background: linear-gradient(180deg, #d55, #a33);
+}
+
+.resetButton:active:not(:disabled) {
+  border-color:
+    var(--color-bevel-shadow)
+    var(--color-bevel-highlight)
+    var(--color-bevel-highlight)
+    var(--color-bevel-shadow);
+  box-shadow:
+    inset -1px -1px 2px var(--color-bevel-highlight),
+    inset 1px 1px 2px var(--color-bevel-shadow);
+}
+
+.resetButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .table {

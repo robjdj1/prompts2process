@@ -20,6 +20,10 @@ export function calculateThrust(fuelAmount: number): number[] {
   const peakThrust = fuelAmount * 10;
   const curve: number[] = [];
 
+  if (duration <= 0) {
+    return [0];
+  }
+
   for (let i = 0; i <= duration; i++) {
     const t = i / duration;
     const value = peakThrust * Math.sin(Math.PI * t);

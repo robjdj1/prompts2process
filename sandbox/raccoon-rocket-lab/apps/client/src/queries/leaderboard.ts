@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getLeaderboard } from "../lib/api";
+import { getLeaderboard, resetLeaderboard } from "../lib/api";
 
 export const leaderboardQueries = {
   top: (limit: number = 10) =>
@@ -7,4 +7,10 @@ export const leaderboardQueries = {
       queryKey: ["leaderboard", { limit }],
       queryFn: () => getLeaderboard(limit),
     }),
+};
+
+export const leaderboardMutations = {
+  reset: () => ({
+    mutationFn: resetLeaderboard,
+  }),
 };

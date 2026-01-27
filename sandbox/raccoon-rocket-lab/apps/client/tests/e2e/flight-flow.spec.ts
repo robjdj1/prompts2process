@@ -24,7 +24,7 @@ test.describe("Flight Flow - User Journeys", () => {
     });
 
     // User sees results with score
-    await expect(page.getByText("Score", { exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("flight-score")).toBeVisible({ timeout: 20000 });
     const score1 = await page.getByTestId("flight-score").textContent();
     expect(Number(score1)).toBeGreaterThanOrEqual(0);
 
@@ -36,7 +36,7 @@ test.describe("Flight Flow - User Journeys", () => {
   test("user can launch multiple rockets in a session", async ({ page }) => {
     // First flight
     await page.getByRole("button", { name: "Launch" }).click();
-    await expect(page.getByText("Score", { exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("flight-score")).toBeVisible({ timeout: 20000 });
     const firstScore = await page.getByTestId("flight-score").textContent();
     expect(Number(firstScore)).toBeGreaterThanOrEqual(0);
 
@@ -46,7 +46,7 @@ test.describe("Flight Flow - User Journeys", () => {
     // Second flight works the same
     await page.getByRole("button", { name: "Launch" }).click();
     await expect(page.getByLabel("Launch countdown")).toContainText("3");
-    await expect(page.getByText("Score", { exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("flight-score")).toBeVisible({ timeout: 20000 });
     const secondScore = await page.getByTestId("flight-score").textContent();
     expect(Number(secondScore)).toBeGreaterThanOrEqual(0);
   });
@@ -65,7 +65,7 @@ test.describe("Flight Flow - User Journeys", () => {
 
     // User launches and sees results
     await page.getByRole("button", { name: "Launch" }).click();
-    await expect(page.getByText("Score", { exact: true })).toBeVisible({ timeout: 25000 });
+    await expect(page.getByTestId("flight-score")).toBeVisible({ timeout: 25000 });
     const score = await page.getByTestId("flight-score").textContent();
     expect(Number(score)).toBeGreaterThanOrEqual(0);
   });

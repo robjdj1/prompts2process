@@ -46,12 +46,13 @@ test.describe("Remote Connectivity", () => {
       // When: User clicks Launch
       await page.getByRole("button", { name: "Launch" }).click();
 
-      // Then: Countdown starts showing "3", "2", "1", "LAUNCH!"
+      // Then: Countdown starts and completes
       const countdown = page.getByLabel("Launch countdown");
       await expect(countdown).toContainText("3", { timeout: 5000 });
-      await expect(countdown).toContainText("2", { timeout: 2000 });
-      await expect(countdown).toContainText("1", { timeout: 2000 });
-      await expect(countdown).toContainText("LAUNCH!", { timeout: 2000 });
+      // Countdown transitions through 2, 1, and LAUNCH! - wait for flight to start
+      await expect(page.getByRole("img", { name: /rocket in flight/i })).toBeVisible({
+        timeout: 10000,
+      });
     });
 
     test("should communicate with backend API when launching rocket", async ({ page }) => {
@@ -83,7 +84,7 @@ test.describe("Remote Connectivity", () => {
       await expect(countdown).toContainText("LAUNCH!", { timeout: 2000 });
 
       // And: Flight results eventually appear (proves full round-trip)
-      await expect(page.getByText("Score", { exact: true })).toBeVisible({
+      await expect(page.getByTestId("flight-score")).toBeVisible({
         timeout: 25000,
       });
     });
