@@ -16,8 +16,7 @@ This is a repository utilized in the "Prompts to Process" workshop. It contains 
 2. Utilize your spec-writer subagent to create detailed specifications for the work you are about to perform. This is required to ensure clarity of purpose and scope before beginning work.
 
 From here you will need to assess incrementally when to utilize your other subagents:
-- !!! IMPORTANT : Utilize your isolated-test-writer as your default means of writing tests. It is CRITICAL that we utilize its ability to isolate itself from implementation details to ensure high quality tests.
-- Utilize your code-simplifier-reviewer subagent incrementally when you are preparing to begin work on complex areas of the code. 
+- Utilize your code-simplifier-reviewer subagent incrementally when you are preparing to begin work on complex areas of the code.
 - Utilize your slop-test-reviewer subagent incrementally when you are preparing to write or modify tests.
 
 

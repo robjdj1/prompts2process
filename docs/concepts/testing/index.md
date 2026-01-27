@@ -30,9 +30,6 @@ Role separation and enforcement guardrails help keep tests from drifting toward 
 
 Fast feedback keeps the loop tolerable. The examples later in this section show the style in practice.
 
-## Enforcement Through Specialized Agents
-
-Context isolation is not advisory—it requires mechanical enforcement. This workshop uses three specialized subagents that enforce isolation through hard path restrictions.
 
 ### Forcing Functions
 
@@ -58,9 +55,9 @@ flowchart LR
     style H fill:#2ecc71,color:#000
 ```
 
-### Three-Agent Workflow
+### Three-Agent Workflow (Optional)
 
-The TDD workflow uses three specialized agents, each with strict path boundaries that prevent contamination:
+For situations requiring strict context isolation, the TDD workflow can use three specialized agents with hard path boundaries:
 
 ```mermaid
 flowchart TD
@@ -126,6 +123,8 @@ describe("Requirement: SCORE-REQ-1.3 - Higher altitude produces higher score", (
 ```
 
 **Contamination risk:** If the agent reads implementation before writing tests, existing bugs become encoded as test expectations. The path restrictions prevent this mechanically.
+
+**Note:** This agent is optional. Current models often produce slop (generic or tautological tests) when using strict isolation on autopilot. The agent works best with active human guidance and exceptionally clear requirements. For most scenarios, writing tests directly from specs using TDD principles achieves better quality with less overhead.
 
 #### slop-test-reviewer
 

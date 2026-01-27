@@ -49,7 +49,7 @@ The agent will:
 
 Feature specs serve as:
 - **Design documents** before implementation begins
-- **Input to test generation** - feed directly into `isolated-test-writer`
+- **Input to test generation** - use for writing tests directly or with isolated-test-writer for strict isolation
 - **Collaboration artifacts** - clarify requirements before coding
 - **Change proposals** - document what will be built and why
 
@@ -60,7 +60,7 @@ User Story
     ↓
 spec-writer (forward mode) → features/[feature].md
     ↓
-isolated-test-writer → Tests (RED phase)
+Tests (RED phase) - write directly from spec or use isolated-test-writer for strict isolation
     ↓
 Implementation (GREEN phase)
     ↓

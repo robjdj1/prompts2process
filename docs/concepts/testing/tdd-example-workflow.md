@@ -9,6 +9,8 @@ Spec-Writer → Isolated-Test-Writer → Implementation → Mutation → Slop-Re
 (requirements)    (failing tests)      (pass tests)    (verify)    (quality)
 ```
 
+This workflow describes the full TDD approach with optional specialized agents. The core phases (spec, test, implement, mutate, review) apply regardless of whether you use specialized agents or write tests directly.
+
 ## Workflow Overview
 
 This workflow enforces TDD discipline through three specialized agents with mechanical path restrictions. Each agent operates in its own context with hard boundaries that prevent contamination.
@@ -34,6 +36,11 @@ flowchart TD
 ```
 
 The workflow guarantees that tests are written from requirements before any implementation exists, maintaining true RED → GREEN progression.
+
+**Note:** The specialized agents (spec-writer, isolated-test-writer) are optional. The workflow works with:
+- **Full enforcement**: Use all three agents for maximum isolation
+- **Partial enforcement**: Use spec-writer for requirements, write tests directly
+- **Minimal enforcement**: Write specs and tests directly, use slop-test-reviewer for quality
 
 Use a fast test runner, a mutation testing tool, and a formatter/linter to keep feedback tight. Commands vary by repo.
 
@@ -78,11 +85,13 @@ Skip specs for typos, constants, and obvious bugs. Use them for new features, co
 
 Hooks enforce this mechanically: `PreToolUse` blocks implementation reads. Instructions are best-effort; hooks are not.
 
-## Phase 2: Test Writing - RED Phase (isolated-test-writer)
+## Phase 2: Test Writing - RED Phase
 
-Write tests from requirements ONLY. Do not read implementation code.
+Write tests from requirements ONLY. Avoid reading implementation code before tests exist.
 
-The isolated-test-writer agent enforces context isolation through strict path boundaries:
+**Option A - Direct Test Writing (Recommended):** Apply TDD principles directly from specs using Given/When/Then structure. This approach produces better results for most workflows.
+
+**Option B - Enforced Isolation (Optional):** Use the isolated-test-writer agent for strict path enforcement. Note: current models often produce slop when using strict isolation on autopilot - this option works best with active human guidance and exceptionally clear requirements:
 
 **ALLOWED**: `tests/`, `specs/`, `docs/`, `requirements/`, `*.md`, `*.spec.*`, `*.test.*`, test utilities, fixtures
 
