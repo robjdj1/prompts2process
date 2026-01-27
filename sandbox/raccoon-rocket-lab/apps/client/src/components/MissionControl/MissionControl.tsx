@@ -1,6 +1,7 @@
 import type { Position, RocketDesignInput } from "@raccoon-rocket-lab/shared";
 import { calculateScore } from "../../lib/scoring";
 import { calculateStabilityMargin, getStabilityRating } from "../../lib/stability";
+import { DistanceDisplay } from "../DistanceDisplay";
 import { Leaderboard } from "../Leaderboard";
 import { Scoreboard } from "../Scoreboard";
 import styles from "./MissionControl.module.css";
@@ -52,6 +53,11 @@ export function MissionControl({ currentDesign, flight, onReset }: MissionContro
       <ObservationWindow design={currentDesign} flight={flight} />
       <div className={styles.leaderboardContainer}>
         <Leaderboard limit={5} />
+        <DistanceDisplay
+          trajectory={flight.trajectory}
+          currentFrame={flight.currentFrame}
+          phase={flight.phase}
+        />
       </div>
       {showScoreboard && flight.result && (
         <div className={styles.resultsPanel}>
