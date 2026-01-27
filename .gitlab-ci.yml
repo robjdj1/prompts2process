@@ -53,9 +53,12 @@ build-devcontainer-profiles:
       - PROFILE: codex
         DOCKERFILE: Dockerfile
         BUILD_ARGS: "--build-arg INSTALL_CODEX=true"
+      - PROFILE: cline
+        DOCKERFILE: Dockerfile
+        BUILD_ARGS: "--build-arg INSTALL_CLINE=true"
       - PROFILE: all-agents
         DOCKERFILE: Dockerfile
-        BUILD_ARGS: "--build-arg INSTALL_CLAUDE_CODE=true --build-arg INSTALL_OPENCODE=true --build-arg INSTALL_CODEX=true"
+        BUILD_ARGS: "--build-arg INSTALL_CLAUDE_CODE=true --build-arg INSTALL_OPENCODE=true --build-arg INSTALL_CODEX=true --build-arg INSTALL_CLINE=true"
   script:
     - IMAGE_TAG="$CI_REGISTRY_IMAGE/devcontainer-$PROFILE:$CI_COMMIT_SHA"
     - CACHE_TAG="$CI_REGISTRY_IMAGE/devcontainer-$PROFILE:latest"
@@ -100,7 +103,7 @@ test-devcontainer-profiles:
       optional: true
   parallel:
     matrix:
-      - PROFILE: [claude-code, claude-code-standard, opencode, both-agents, codex, all-agents]
+      - PROFILE: [claude-code, claude-code-standard, opencode, both-agents, codex, cline, all-agents]
   before_script:
     - apk add --no-cache bash
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY

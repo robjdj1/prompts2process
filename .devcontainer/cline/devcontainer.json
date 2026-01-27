@@ -3,7 +3,10 @@
   "initializeCommand": "bash .devcontainer/scripts/start-phoenix.sh",
   "build": {
     "dockerfile": "../Dockerfile",
-    "context": ".."
+    "context": "..",
+    "args": {
+      "INSTALL_CLINE": "true"
+    }
   },
   "runArgs": [
     "--add-host=host.docker.internal:host-gateway",

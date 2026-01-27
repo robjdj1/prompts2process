@@ -58,12 +58,11 @@ declare -A AGENT_CONFIG_DIR=(
 )
 
 # Agent to CLI command mapping
-# Note: cline has no CLI - it's a VS Code extension only
 declare -A AGENT_CLI_CMD=(
     [claude]="claude"
     [opencode]="opencode"
     [codex]="codex"
-    [cline]=""
+    [cline]="cline"
 )
 
 # Profile descriptions for display

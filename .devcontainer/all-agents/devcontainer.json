@@ -7,7 +7,8 @@
     "args": {
       "INSTALL_CLAUDE_CODE": "true",
       "INSTALL_OPENCODE": "true",
-      "INSTALL_CODEX": "true"
+      "INSTALL_CODEX": "true",
+      "INSTALL_CLINE": "true"
     }
   },
   "runArgs": [

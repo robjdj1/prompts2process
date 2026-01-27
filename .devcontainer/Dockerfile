@@ -6,6 +6,7 @@ FROM mcr.microsoft.com/devcontainers/base:bookworm
 ARG INSTALL_CLAUDE_CODE=false
 ARG INSTALL_OPENCODE=false
 ARG INSTALL_CODEX=false
+ARG INSTALL_CLINE=false
 
 # Install Node.js 22
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
@@ -42,6 +43,11 @@ RUN npx playwright install --with-deps chromium \
 # Install Codex if requested (as root, before switching to vscode user)
 RUN if [ "$INSTALL_CODEX" = "true" ]; then \
     npm install -g @openai/codex; \
+    fi
+
+# Install Cline CLI if requested (as root for global npm install)
+RUN if [ "$INSTALL_CLINE" = "true" ]; then \
+    npm install -g cline; \
     fi
 
 USER vscode
