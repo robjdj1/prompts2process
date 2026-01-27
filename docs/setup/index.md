@@ -135,10 +135,10 @@ claude --version
 make web
 
 # Test in another terminal
-curl http://localhost:5173
+curl http://localhost:35806
 ```
 
-You should see the Raccoon Rocket Lab application running at `http://localhost:5173`.
+You should see the Raccoon Rocket Lab application running at `http://localhost:35806`.
 
 ## Next Steps
 
