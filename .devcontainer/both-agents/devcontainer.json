@@ -1,6 +1,6 @@
 {
   "name": "Both Agents (Workshop)",
-  "initializeCommand": "mkdir -p ~/.claude-devcontainer ~/.config/opencode ~/.local/share/opencode",
+  "initializeCommand": "mkdir -p ~/.claude-devcontainer ~/.config/opencode ~/.local/share/opencode && bash .devcontainer/scripts/start-phoenix.sh",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": "..",
@@ -9,15 +9,21 @@
       "INSTALL_OPENCODE": "true"
     }
   },
+  "runArgs": [
+    "--add-host=host.docker.internal:host-gateway",
+    "--label=com.docker.compose.project=prompts2process"
+  ],
   "mounts": [
     "source=${localEnv:HOME}/.claude-devcontainer,target=/home/vscode/.claude,type=bind",
     "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind",
     "source=${localEnv:HOME}/.local/share/opencode,target=/home/vscode/.local/share/opencode,type=bind"
   ],
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "PHOENIX_ENDPOINT": "http://host.docker.internal:38060",
+    "OPENCODE_PHOENIX_DEBUG": "true"
   },
-  "forwardPorts": [35101, 35800, 35806],
+  "forwardPorts": [35101, 35800, 35806, 38060, 38061],
   "postCreateCommand": "bash .devcontainer/both-agents/post-create.sh",
   "customizations": {
     "vscode": {

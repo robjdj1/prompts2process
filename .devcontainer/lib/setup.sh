@@ -36,10 +36,16 @@ setup_agent_symlinks() {
     mkdir -p "$target_dir"
 
     for subdir in "${subdirs[@]}"; do
-        if [[ -d "$source_dir/$subdir" ]]; then
+        # Cline uses "workflows" which maps to .agents/commands
+        local source_subdir="$subdir"
+        if [[ "$agent" == "cline" && "$subdir" == "workflows" ]]; then
+            source_subdir="commands"
+        fi
+
+        if [[ -d "$source_dir/$source_subdir" ]]; then
             if [[ ! -e "$target_dir/$subdir" ]]; then
-                ln -s "../.agents/$subdir" "$target_dir/$subdir"
-                log_info "Created symlink: $config_dir/$subdir -> .agents/$subdir"
+                ln -s "../.agents/$source_subdir" "$target_dir/$subdir"
+                log_info "Created symlink: $config_dir/$subdir -> .agents/$source_subdir"
             elif [[ -L "$target_dir/$subdir" ]]; then
                 log_info "Symlink $config_dir/$subdir already exists"
             fi
@@ -87,6 +93,70 @@ setup_symlinks_for_profile() {
 
     for agent in $agents; do
         setup_agent_symlinks_for_agent "$agent"
+    done
+}
+
+# Setup OpenCode directory with symlinks to .agents subdirectories
+# Creates: agents, commands, skills symlinks, plugin dist file symlinks, and package.json
+# Usage: setup_opencode_directory
+setup_opencode_directory() {
+    local workspace_root
+    workspace_root="$(get_workspace_root)"
+    local opencode_dir="$workspace_root/.opencode"
+    local agents_dir="$workspace_root/.agents"
+
+    if [[ ! -d "$agents_dir" ]]; then
+        log_warn ".agents directory not found, skipping OpenCode setup"
+        return 0
+    fi
+
+    # Remove old monolithic symlink if it exists (migration from .opencode -> .agents)
+    if [[ -L "$opencode_dir" ]]; then
+        rm -f "$opencode_dir"
+        log_info "Removed legacy .opencode symlink"
+    fi
+
+    mkdir -p "$opencode_dir/plugins"
+
+    # Copy runtime package.json for plugin dependencies
+    local source_pkg="$agents_dir/runtime-files/opencode-package.json"
+    local target_pkg="$opencode_dir/package.json"
+    if [[ -f "$source_pkg" ]]; then
+        cp "$source_pkg" "$target_pkg"
+        log_info "Copied package.json to .opencode/"
+    fi
+
+    # Symlink directories: agents, commands, skills
+    for dir in agents commands skills; do
+        local target="$agents_dir/$dir"
+        local link="$opencode_dir/$dir"
+
+        if [[ -d "$target" ]]; then
+            [[ -L "$link" ]] && rm -f "$link"
+            ln -s "../.agents/$dir" "$link"
+            log_info "Created symlink: .opencode/$dir -> .agents/$dir"
+        fi
+    done
+
+    # Symlink plugin dist files
+    # Finds all .js files in .agents/plugins/*/dist/ and links them to .opencode/plugins/
+    for dist_dir in "$agents_dir"/plugins/*/dist; do
+        [[ -d "$dist_dir" ]] || continue
+
+        for js_file in "$dist_dir"/*.js; do
+            [[ -f "$js_file" ]] || continue
+
+            local filename
+            filename="$(basename "$js_file")"
+            local plugin_name
+            plugin_name="$(basename "$(dirname "$dist_dir")")"
+            local link="$opencode_dir/plugins/$filename"
+            local relative_target="../../.agents/plugins/$plugin_name/dist/$filename"
+
+            [[ -L "$link" ]] && rm -f "$link"
+            ln -s "$relative_target" "$link"
+            log_info "Linked plugin: $filename"
+        done
     done
 }
 
@@ -164,11 +234,28 @@ print_ready_message() {
 
     echo ""
     echo "Available commands:"
+    local has_cli_agents=false
     for agent in $agents; do
         local cli_cmd
         cli_cmd="$(get_cli_cmd "$agent")"
         if [[ -n "$cli_cmd" ]]; then
+            has_cli_agents=true
             echo "  $cli_cmd - Start $(echo "$agent" | sed 's/claude/Claude Code/;s/opencode/OpenCode/;s/codex/Codex/')"
+        fi
+    done
+
+    # Show VS Code extension info for agents without CLIs
+    local has_extension_agents=false
+    for agent in $agents; do
+        local cli_cmd
+        cli_cmd="$(get_cli_cmd "$agent")"
+        if [[ -z "$cli_cmd" ]]; then
+            if [[ "$has_extension_agents" == "false" ]]; then
+                echo ""
+                echo "VS Code extensions:"
+                has_extension_agents=true
+            fi
+            echo "  $(echo "$agent" | sed 's/cline/Cline/') - Use via VS Code extension panel"
         fi
     done
 }
@@ -186,6 +273,14 @@ run_profile_setup() {
 
     # Optional operations - failures are not fatal
     setup_symlinks_for_profile "$profile" || true
+
+    # Setup OpenCode directory if profile includes opencode
+    local agents
+    agents="$(get_agents_for_profile "$profile")"
+    if [[ "$agents" == *"opencode"* ]]; then
+        setup_opencode_directory || true
+    fi
+
     install_python_deps || true
     install_sandbox_deps || true
 

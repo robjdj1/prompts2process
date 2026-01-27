@@ -1,6 +1,6 @@
 {
   "name": "All Agents (Workshop)",
-  "initializeCommand": "mkdir -p ~/.claude-devcontainer ~/.config/opencode ~/.local/share/opencode ~/.codex",
+  "initializeCommand": "mkdir -p ~/.claude-devcontainer ~/.config/opencode ~/.local/share/opencode ~/.codex && bash .devcontainer/scripts/start-phoenix.sh",
   "build": {
     "dockerfile": "../Dockerfile",
     "context": "..",
@@ -10,6 +10,10 @@
       "INSTALL_CODEX": "true"
     }
   },
+  "runArgs": [
+    "--add-host=host.docker.internal:host-gateway",
+    "--label=com.docker.compose.project=prompts2process"
+  ],
   "mounts": [
     "source=${localEnv:HOME}/.claude-devcontainer,target=/home/vscode/.claude,type=bind",
     "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config/opencode,type=bind",
@@ -18,9 +22,11 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
-    "CODEX_HOME": "/home/vscode/.codex"
+    "CODEX_HOME": "/home/vscode/.codex",
+    "PHOENIX_ENDPOINT": "http://host.docker.internal:38060",
+    "OPENCODE_PHOENIX_DEBUG": "true"
   },
-  "forwardPorts": [35101, 35800, 35806],
+  "forwardPorts": [35101, 35800, 35806, 38060, 38061],
   "postCreateCommand": "bash .devcontainer/all-agents/post-create.sh",
   "customizations": {
     "vscode": {
@@ -31,7 +37,8 @@
         "ms-vscode-remote.remote-containers",
         "github.copilot",
         "ms-python.python",
-        "openai.chatgpt"
+        "openai.chatgpt",
+        "saoudrizwan.claude-dev"
       ]
     }
   },
