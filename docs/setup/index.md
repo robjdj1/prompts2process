@@ -66,7 +66,7 @@ Best for consistent, pre-configured environments with all tools installed.
 
 **Prerequisites:**
 - Docker Desktop - Download from [docker.com](https://docker.com)
-- Devcontainer CLI - `npm install -g @devcontainers/cli`
+- VS Code with [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 
 [Continue to Devcontainer Setup →](devcontainer.md)
 
@@ -98,13 +98,13 @@ Install tools directly on your machine without Docker.
 
 After completing common setup above:
 
-```bash
-# Install devcontainer CLI
-npm install -g @devcontainers/cli
+1. Open VS Code in the repository root
+2. VS Code will prompt to "Reopen in Container" - click it
+3. Choose the `all-agents` profile
 
-# Launch container from repository directory
-devcontainer up --config .devcontainer/both-agents/devcontainer.json
-```
+If the prompt doesn't appear, use Command Palette (Cmd/Ctrl+Shift+P) and select "Dev Containers: Reopen in Container".
+
+The VS Code extension handles port forwarding automatically.
 
 [Full devcontainer instructions →](devcontainer.md)
 
