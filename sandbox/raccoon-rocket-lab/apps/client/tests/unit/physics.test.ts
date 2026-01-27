@@ -6,14 +6,10 @@ describe("calculateThrust", () => {
   describe("fuel amount affects burn duration", () => {
     test("more fuel produces longer thrust curve", () => {
       const lowFuel = calculateThrust(10);
+      const medFuel = calculateThrust(25);
       const highFuel = calculateThrust(50);
-      expect(highFuel.length).toBeGreaterThan(lowFuel.length);
-    });
-
-    test("doubling fuel significantly increases curve length", () => {
-      const baseFuel = calculateThrust(20);
-      const doubleFuel = calculateThrust(40);
-      expect(doubleFuel.length).toBeGreaterThan(baseFuel.length);
+      expect(medFuel.length).toBeGreaterThan(lowFuel.length);
+      expect(highFuel.length).toBeGreaterThan(medFuel.length);
     });
   });
 
@@ -67,42 +63,34 @@ describe("calculateThrust", () => {
   });
 
   describe("edge cases", () => {
-    test("zero fuel produces minimal curve with valid values", () => {
+    test("zero fuel produces single-element zero curve", () => {
       const curve = calculateThrust(0);
-      expect(curve.length).toBeLessThanOrEqual(1);
-      // All values should be finite and non-negative
-      curve.forEach((v) => {
-        expect(Number.isFinite(v)).toBe(true);
-        expect(v).toBeGreaterThanOrEqual(0);
-      });
+      expect(curve).toEqual([0]);
     });
 
-    test("negative fuel is handled gracefully with valid values", () => {
+    test("fuel amounts below threshold (1-4) produce single-element zero curve", () => {
+      for (const fuel of [1, 2, 3, 4]) {
+        const curve = calculateThrust(fuel);
+        expect(curve).toEqual([0]);
+      }
+    });
+
+    test("negative fuel produces single-element zero curve", () => {
       const curve = calculateThrust(-10);
-      expect(curve.length).toBeLessThanOrEqual(1);
-      // All values should be finite and non-negative
-      curve.forEach((v) => {
-        expect(Number.isFinite(v)).toBe(true);
-        expect(v).toBeGreaterThanOrEqual(0);
-      });
+      expect(curve).toEqual([0]);
+    });
+
+    test("fuel at threshold (5) produces valid curve with multiple points", () => {
+      const curve = calculateThrust(5);
+      expect(curve.length).toBeGreaterThan(1);
+      expect(curve[0]).toBe(0);
+      expect(curve[curve.length - 1]).toBe(0);
     });
   });
 });
 
 describe("calculateDrag", () => {
   describe("nose cone aerodynamics", () => {
-    test("pointed nose has less drag than rounded", () => {
-      const pointed = calculateDrag(100, "pointed", 3);
-      const rounded = calculateDrag(100, "rounded", 3);
-      expect(pointed).toBeLessThan(rounded);
-    });
-
-    test("rounded nose has less drag than blunt", () => {
-      const rounded = calculateDrag(100, "rounded", 3);
-      const blunt = calculateDrag(100, "blunt", 3);
-      expect(rounded).toBeLessThan(blunt);
-    });
-
     test("drag ordering is pointed < rounded < blunt", () => {
       const pointed = calculateDrag(100, "pointed", 3);
       const rounded = calculateDrag(100, "rounded", 3);
@@ -113,12 +101,6 @@ describe("calculateDrag", () => {
   });
 
   describe("velocity effects (quadratic relationship)", () => {
-    test("higher velocity produces more drag", () => {
-      const slow = calculateDrag(50, "pointed", 3);
-      const fast = calculateDrag(100, "pointed", 3);
-      expect(fast).toBeGreaterThan(slow);
-    });
-
     test("doubling velocity quadruples drag", () => {
       const baseVelocity = calculateDrag(50, "pointed", 3);
       const doubleVelocity = calculateDrag(100, "pointed", 3);
@@ -137,12 +119,6 @@ describe("calculateDrag", () => {
   });
 
   describe("diameter effects (quadratic relationship)", () => {
-    test("larger diameter produces more drag", () => {
-      const small = calculateDrag(100, "pointed", 2);
-      const large = calculateDrag(100, "pointed", 5);
-      expect(large).toBeGreaterThan(small);
-    });
-
     test("doubling diameter quadruples drag", () => {
       const baseDiameter = calculateDrag(100, "pointed", 2);
       const doubleDiameter = calculateDrag(100, "pointed", 4);
@@ -154,13 +130,6 @@ describe("calculateDrag", () => {
     });
   });
 
-  describe("drag is always non-negative", () => {
-    test("drag is non-negative for all valid inputs", () => {
-      expect(calculateDrag(100, "pointed", 3)).toBeGreaterThanOrEqual(0);
-      expect(calculateDrag(100, "rounded", 3)).toBeGreaterThanOrEqual(0);
-      expect(calculateDrag(100, "blunt", 3)).toBeGreaterThanOrEqual(0);
-    });
-  });
 });
 
 describe("simulateFlight", () => {
@@ -174,23 +143,11 @@ describe("simulateFlight", () => {
   };
 
   describe("flight outcome structure", () => {
-    test("flight has positive max altitude", () => {
+    test("flight produces valid result with positive metrics and multiple phases", () => {
       const result = simulateFlight(baseDesign);
       expect(result.maxAltitude).toBeGreaterThan(0);
-    });
-
-    test("flight has positive max velocity", () => {
-      const result = simulateFlight(baseDesign);
       expect(result.maxVelocity).toBeGreaterThan(0);
-    });
-
-    test("flight has positive duration", () => {
-      const result = simulateFlight(baseDesign);
       expect(result.flightDuration).toBeGreaterThan(0);
-    });
-
-    test("flight includes multiple phases", () => {
-      const result = simulateFlight(baseDesign);
       expect(result.phases.length).toBeGreaterThan(1);
     });
   });
@@ -201,12 +158,6 @@ describe("simulateFlight", () => {
       expect(result.phases[0].phase).toBe("pre-launch");
       expect(result.phases[0].altitude).toBe(0);
       expect(result.phases[0].velocity).toBe(0);
-    });
-
-    test("includes apogee phase", () => {
-      const result = simulateFlight(baseDesign);
-      const hasApogee = result.phases.some((p) => p.phase === "apogee");
-      expect(hasApogee).toBe(true);
     });
 
     test("ends with recovery phase at ground level", () => {
@@ -222,14 +173,14 @@ describe("simulateFlight", () => {
       const result = simulateFlight(baseDesign);
       const apogee = result.phases.find((p) => p.phase === "apogee");
       expect(apogee).toBeDefined();
-      expect(Math.abs(apogee?.velocity ?? Infinity)).toBeLessThan(5);
+      expect(Math.abs(apogee!.velocity)).toBeLessThan(5);
     });
 
     test("apogee altitude matches max altitude", () => {
       const result = simulateFlight(baseDesign);
       const apogee = result.phases.find((p) => p.phase === "apogee");
       expect(apogee).toBeDefined();
-      expect(apogee?.altitude ?? 0).toBeCloseTo(result.maxAltitude, 0);
+      expect(apogee!.altitude).toBeCloseTo(result.maxAltitude, 0);
     });
   });
 
@@ -240,9 +191,11 @@ describe("simulateFlight", () => {
       expect(highFuel.maxAltitude).toBeGreaterThan(lowFuel.maxAltitude);
     });
 
-    test("zero fuel produces zero altitude", () => {
+    test("zero fuel produces zero altitude throughout flight", () => {
       const result = simulateFlight({ ...baseDesign, fuelAmount: 0 });
       expect(result.maxAltitude).toBe(0);
+      expect(result.maxVelocity).toBeLessThanOrEqual(0);
+      expect(result.phases[result.phases.length - 1].phase).toBe("recovery");
     });
   });
 
@@ -302,9 +255,12 @@ describe("simulateFlight", () => {
       expect(landingSpeed).toBeGreaterThan(10);
     });
 
-    test("zero parachute is handled gracefully", () => {
-      const result = simulateFlight({ ...baseDesign, parachuteSize: 0 });
-      expect(result.phases.length).toBeGreaterThan(0);
+    test("zero parachute treated as minimum size (1)", () => {
+      const zeroChute = simulateFlight({ ...baseDesign, parachuteSize: 0 });
+      const minChute = simulateFlight({ ...baseDesign, parachuteSize: 1 });
+      const zeroLanding = Math.abs(zeroChute.phases[zeroChute.phases.length - 1].velocity);
+      const minLanding = Math.abs(minChute.phases[minChute.phases.length - 1].velocity);
+      expect(zeroLanding).toBe(minLanding);
     });
   });
 });

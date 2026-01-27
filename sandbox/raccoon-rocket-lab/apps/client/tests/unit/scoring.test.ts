@@ -18,10 +18,10 @@ describe("calculateScore", () => {
       expect(someAltitude).toBeGreaterThan(zeroAltitude);
     });
 
-    test("altitude has diminishing returns at very high values", () => {
-      const at400 = calculateScore(400, "stable", 5);
-      const at100000 = calculateScore(100000, "stable", 5);
-      expect(at400).toBe(at100000);
+    test("altitude score caps at reference altitude of 400m", () => {
+      const atCap = calculateScore(400, "stable", 5);
+      const beyondCap = calculateScore(100000, "stable", 5);
+      expect(atCap).toBe(beyondCap);
     });
   });
 
@@ -38,16 +38,6 @@ describe("calculateScore", () => {
       const overstable = calculateScore(500, "overstable", 5);
       expect(overstable).toBeGreaterThan(unstable);
       expect(overstable).toBeLessThan(stable);
-    });
-
-    test("stability affects score regardless of altitude", () => {
-      const unstableLow = calculateScore(100, "unstable", 5);
-      const stableLow = calculateScore(100, "stable", 5);
-      expect(stableLow).toBeGreaterThan(unstableLow);
-
-      const unstableHigh = calculateScore(1500, "unstable", 5);
-      const stableHigh = calculateScore(1500, "stable", 5);
-      expect(stableHigh).toBeGreaterThan(unstableHigh);
     });
   });
 
@@ -69,12 +59,6 @@ describe("calculateScore", () => {
       const negative = calculateScore(1000, "stable", -5);
       expect(positive).toBe(negative);
     });
-
-    test("very high landing speed produces no landing bonus", () => {
-      const highSpeed = calculateScore(1000, "stable", 25);
-      const veryHighSpeed = calculateScore(1000, "stable", 100);
-      expect(highSpeed).toBe(veryHighSpeed);
-    });
   });
 
   describe("score bounds", () => {
@@ -83,50 +67,67 @@ describe("calculateScore", () => {
       expect(calculateScore(-100, "unstable", 100)).toBeGreaterThanOrEqual(0);
     });
 
-    test("perfect conditions produce maximum possible score", () => {
+    test("perfect conditions produce maximum score of exactly 100", () => {
       const perfectScore = calculateScore(400, "stable", 0);
-      const lessPerfectScore = calculateScore(300, "stable", 2);
-      expect(perfectScore).toBeGreaterThanOrEqual(lessPerfectScore);
-      expect(perfectScore).toBeLessThanOrEqual(100);
+      expect(perfectScore).toBe(100);
     });
 
-    test("worst conditions produce minimum possible score", () => {
+    test("worst conditions produce minimum score of zero", () => {
       const worstScore = calculateScore(0, "unstable", 25);
-      const slightlyBetterScore = calculateScore(100, "unstable", 25);
-      expect(worstScore).toBeLessThanOrEqual(slightlyBetterScore);
-      expect(worstScore).toBeGreaterThanOrEqual(0);
-    });
-
-    test("score never exceeds 100", () => {
-      const extreme = calculateScore(100000, "stable", 0);
-      expect(extreme).toBeLessThanOrEqual(100);
+      expect(worstScore).toBe(0);
     });
   });
 
   describe("edge cases", () => {
-    test("negative altitude is handled gracefully", () => {
-      const score = calculateScore(-100, "stable", 5);
-      expect(score).toBeGreaterThanOrEqual(0);
-    });
-
-    test("extreme negative altitude produces minimum score", () => {
-      const score = calculateScore(-5000, "unstable", 100);
-      const betterScore = calculateScore(100, "unstable", 100);
-      expect(score).toBeLessThanOrEqual(betterScore);
-      expect(score).toBeGreaterThanOrEqual(0);
-    });
-
     test("NaN altitude produces NaN score", () => {
       const score = calculateScore(NaN, "stable", 5);
       expect(Number.isNaN(score)).toBe(true);
     });
 
-    test("Infinity altitude produces bounded maximum score", () => {
+    test("NaN landing speed produces NaN score", () => {
+      const score = calculateScore(200, "stable", NaN);
+      expect(Number.isNaN(score)).toBe(true);
+    });
+
+    test("Infinity altitude produces maximum score", () => {
       const score = calculateScore(Infinity, "stable", 0);
-      const veryHighScore = calculateScore(100000, "stable", 0);
-      expect(score).toBe(veryHighScore);
-      expect(score).toBeLessThanOrEqual(100);
-      expect(score).toBeGreaterThan(0);
+      expect(score).toBe(100);
+    });
+
+    test("Infinity landing speed produces zero landing bonus", () => {
+      const score = calculateScore(200, "stable", Infinity);
+      // 200/400 * 50 (altitude) + 25 (stable) + 0 (landing) = 50
+      expect(score).toBe(50);
+    });
+
+    test("altitude at exactly reference boundary (399 vs 400 vs 401)", () => {
+      const below = calculateScore(399, "stable", 5);
+      const atCap = calculateScore(400, "stable", 5);
+      const above = calculateScore(401, "stable", 5);
+      expect(atCap).toBeGreaterThan(below);
+      expect(above).toBe(atCap);
+    });
+
+    test("landing speed at zero-bonus threshold (25) produces no landing bonus", () => {
+      const justBelow = calculateScore(200, "stable", 24);
+      const atThreshold = calculateScore(200, "stable", 25);
+      const above = calculateScore(200, "stable", 26);
+      expect(justBelow).toBeGreaterThan(atThreshold);
+      expect(atThreshold).toBe(above);
+    });
+
+    test("invalid stability rating produces NaN score", () => {
+      // @ts-expect-error Testing runtime behavior with invalid input
+      const score = calculateScore(200, "invalid", 5);
+      expect(Number.isNaN(score)).toBe(true);
+    });
+
+    test("floating point precision at altitude boundary", () => {
+      const justBelow = calculateScore(399.9999, "stable", 0);
+      const atCap = calculateScore(400, "stable", 0);
+      const justAbove = calculateScore(400.0001, "stable", 0);
+      expect(justBelow).toBeLessThan(atCap);
+      expect(justAbove).toBe(atCap);
     });
   });
 
@@ -147,6 +148,8 @@ describe("calculateScore", () => {
 
   describe("physics integration", () => {
     test("optimal design achieves score above 90", () => {
+      // Optimal design parameters: max fuel, min drag (pointed nose, small body),
+      // stable fins (finSize/finCount ratio for stability margin 1-2), max parachute
       const design: RocketDesignInput = {
         finSize: 2,
         finCount: 4,
@@ -163,10 +166,14 @@ describe("calculateScore", () => {
         design.bodyDiameter,
       );
       const rating = getStabilityRating(margin);
-      const recoveryPhase = result.phases.find((p) => p.phase === "recovery");
-      const landingSpeed = Math.abs(recoveryPhase?.velocity ?? 0);
-      const score = calculateScore(result.maxAltitude, rating, landingSpeed);
 
+      const recoveryPhase = result.phases.find((p) => p.phase === "recovery");
+      expect(recoveryPhase).toBeDefined();
+      const landingSpeed = Math.abs(recoveryPhase!.velocity);
+
+      const score = calculateScore(result.maxAltitude, rating, landingSpeed);
+      // Score threshold 90: validates that physics+scoring integration allows
+      // near-optimal scores (max theoretical is 100)
       expect(score).toBeGreaterThan(90);
     });
   });
