@@ -67,7 +67,7 @@ dmypy.json
 .opencode
 .codex
 .cursorrules
-.cline
+.clinerules
 
 # Local development
 .local/

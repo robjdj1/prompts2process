@@ -1,0 +1,33 @@
+{
+  "name": "Cline",
+  "initializeCommand": "bash .devcontainer/scripts/start-phoenix.sh",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "runArgs": [
+    "--add-host=host.docker.internal:host-gateway",
+    "--label=com.docker.compose.project=prompts2process"
+  ],
+  "containerEnv": {
+    "PHOENIX_ENDPOINT": "http://host.docker.internal:38060"
+  },
+  "forwardPorts": [35101, 35800, 35806, 38060, 38061],
+  "postCreateCommand": "bash .devcontainer/cline/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh"
+      },
+      "extensions": [
+        "ms-vscode-remote.remote-containers",
+        "github.copilot",
+        "ms-python.python",
+        "saoudrizwan.claude-dev"
+      ]
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  }
+}

@@ -66,7 +66,7 @@ Best for consistent, pre-configured environments with all tools installed.
 
 **Prerequisites:**
 - Docker Desktop - Download from [docker.com](https://docker.com)
-- VS Code with [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- VS Code with [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) (or `anysphere.remote-containers` for Cursor)
 
 [Continue to Devcontainer Setup →](devcontainer.md)
 

@@ -12,6 +12,7 @@ DEVCONTAINER_PROFILES=(
     "opencode"
     "both-agents"
     "codex"
+    "cline"
     "all-agents"
 )
 
@@ -23,7 +24,8 @@ declare -A PROFILE_AGENTS=(
     [opencode]="opencode"
     [both-agents]="claude opencode"
     [codex]="codex"
-    [all-agents]="claude opencode codex"
+    [cline]="cline"
+    [all-agents]="claude opencode codex cline"
 )
 
 # Profile to Dockerfile mapping
@@ -33,15 +35,18 @@ declare -A PROFILE_DOCKERFILE=(
     [opencode]="Dockerfile"
     [both-agents]="Dockerfile"
     [codex]="Dockerfile"
+    [cline]="Dockerfile"
     [all-agents]="Dockerfile"
 )
 
 # Agent to symlink subdirectories mapping
 # Key: agent config directory name, Value: space-separated subdirs to symlink
+# Note: cline uses "workflows" which maps to .agents/commands (handled in setup.sh)
 declare -A AGENT_SYMLINK_SUBDIRS=(
     [claude]="agents commands skills"
     [opencode]="agents commands plugins skills"
     [codex]="commands skills"
+    [cline]="workflows"
 )
 
 # Agent to config directory mapping
@@ -49,13 +54,16 @@ declare -A AGENT_CONFIG_DIR=(
     [claude]=".claude"
     [opencode]=".opencode"
     [codex]=".codex"
+    [cline]=".clinerules"
 )
 
 # Agent to CLI command mapping
+# Note: cline has no CLI - it's a VS Code extension only
 declare -A AGENT_CLI_CMD=(
     [claude]="claude"
     [opencode]="opencode"
     [codex]="codex"
+    [cline]=""
 )
 
 # Profile descriptions for display
@@ -65,7 +73,8 @@ declare -A PROFILE_DESCRIPTION=(
     [opencode]="OpenCode - trust-based approach"
     [both-agents]="Both Agents - Claude Code and OpenCode"
     [codex]="Codex - OpenAI coding agent"
-    [all-agents]="All Agents - Claude Code, OpenCode, and Codex"
+    [cline]="Cline - AI coding agent (VS Code extension)"
+    [all-agents]="All Agents - Claude Code, OpenCode, Codex, and Cline"
 )
 
 # Get agents for a profile

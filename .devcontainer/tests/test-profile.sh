@@ -415,6 +415,7 @@ devcontainer exec \
         TEST_CLAUDE=false
         TEST_OPENCODE=false
         TEST_CODEX=false
+        TEST_CLINE=false
         case "$PROFILE" in
             claude-code|claude-code-standard)
                 TEST_CLAUDE=true
@@ -429,10 +430,14 @@ devcontainer exec \
             codex)
                 TEST_CODEX=true
                 ;;
+            cline)
+                TEST_CLINE=true
+                ;;
             all-agents)
                 TEST_CLAUDE=true
                 TEST_OPENCODE=true
                 TEST_CODEX=true
+                TEST_CLINE=true
                 ;;
         esac
 
@@ -561,21 +566,55 @@ devcontainer exec \
             return 0
         }
 
+        # Function to test Cline authentication
+        # Cline is a VS Code extension - no CLI or credential files to check
+        test_cline_auth() {
+            echo "  Testing Cline configuration..."
+
+            # Check .clinerules directory exists (created by post-create script)
+            if [ -d .clinerules ]; then
+                echo "    PASS: .clinerules directory exists"
+            else
+                echo "    INFO: .clinerules directory will be created on first use"
+            fi
+
+            # Check workflows symlink
+            if [ -L .clinerules/workflows ]; then
+                echo "    PASS: .clinerules/workflows symlink exists"
+                TARGET=$(readlink .clinerules/workflows)
+                if [ "$TARGET" = "../.agents/commands" ]; then
+                    echo "    PASS: workflows symlink points to .agents/commands"
+                else
+                    echo "    WARNING: workflows symlink points to unexpected target: $TARGET"
+                    return 1
+                fi
+            else
+                echo "    INFO: workflows symlink will be created by post-create script"
+            fi
+
+            echo "    INFO: Cline authenticates via VS Code extension UI"
+            echo "    INFO: Open VS Code and use the Cline sidebar to authenticate"
+            return 0
+        }
+
         # Run tests based on profile
-        if [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ] && [ "$TEST_CODEX" = true ]; then
-            # All three agents - run in parallel
+        if [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ] && [ "$TEST_CODEX" = true ] && [ "$TEST_CLINE" = true ]; then
+            # All four agents - run in parallel
             (test_claude_auth; echo $? > /tmp/claude_result) &
             CLAUDE_PID=$!
             (test_opencode_auth; echo $? > /tmp/opencode_result) &
             OPENCODE_PID=$!
             (test_codex_auth; echo $? > /tmp/codex_result) &
             CODEX_PID=$!
+            (test_cline_auth; echo $? > /tmp/cline_result) &
+            CLINE_PID=$!
 
-            wait $CLAUDE_PID $OPENCODE_PID $CODEX_PID
+            wait $CLAUDE_PID $OPENCODE_PID $CODEX_PID $CLINE_PID
 
             CLAUDE_RESULT=$(cat /tmp/claude_result 2>/dev/null || echo 1)
             OPENCODE_RESULT=$(cat /tmp/opencode_result 2>/dev/null || echo 1)
             CODEX_RESULT=$(cat /tmp/codex_result 2>/dev/null || echo 1)
+            CLINE_RESULT=$(cat /tmp/cline_result 2>/dev/null || echo 1)
 
             [ "$CLAUDE_RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
             [ "$CLAUDE_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
@@ -583,8 +622,10 @@ devcontainer exec \
             [ "$OPENCODE_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
             [ "$CODEX_RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
             [ "$CODEX_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
+            [ "$CLINE_RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
+            [ "$CLINE_RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
 
-            rm -f /tmp/claude_result /tmp/opencode_result /tmp/codex_result
+            rm -f /tmp/claude_result /tmp/opencode_result /tmp/codex_result /tmp/cline_result
         elif [ "$TEST_CLAUDE" = true ] && [ "$TEST_OPENCODE" = true ]; then
             # Both agents - run in parallel
             (test_claude_auth; echo $? > /tmp/claude_result) &
@@ -615,6 +656,11 @@ devcontainer exec \
             [ "$RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
         elif [ "$TEST_CODEX" = true ]; then
             test_codex_auth || RESULT=$?
+            RESULT=${RESULT:-0}
+            [ "$RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
+            [ "$RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
+        elif [ "$TEST_CLINE" = true ]; then
+            test_cline_auth || RESULT=$?
             RESULT=${RESULT:-0}
             [ "$RESULT" -eq 1 ] && AUTH_WARNINGS=$((AUTH_WARNINGS + 1))
             [ "$RESULT" -eq 2 ] && AUTH_ERRORS=$((AUTH_ERRORS + 1))
@@ -653,6 +699,7 @@ else
             INFERENCE_ERRORS=0
 
             # Determine which agents to test
+            # Note: Cline has no CLI, so no inference tests for it
             TEST_CLAUDE=false
             TEST_OPENCODE=false
             TEST_CODEX=false
@@ -670,10 +717,15 @@ else
                 codex)
                     TEST_CODEX=true
                     ;;
+                cline)
+                    # Cline has no CLI - skip inference tests
+                    echo "  Cline is a VS Code extension - no CLI inference tests"
+                    ;;
                 all-agents)
                     TEST_CLAUDE=true
                     TEST_OPENCODE=true
                     TEST_CODEX=true
+                    # Cline excluded - no CLI
                     ;;
             esac
 

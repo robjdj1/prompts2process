@@ -23,6 +23,9 @@ CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
 CODEX_AUTH_FILE="$CODEX_DIR/auth.json"
 CODEX_CONFIG_FILE="$CODEX_DIR/config.toml"
 
+# Phoenix observability
+PHOENIX_ENDPOINT="${PHOENIX_ENDPOINT:-http://host.docker.internal:38060}"
+
 # Ensure directory exists with secure permissions
 ensure_dir() {
     local dir="$1"
@@ -158,6 +161,40 @@ check_codex_credentials() {
     fi
 }
 
+# Check Phoenix observability connectivity
+# Returns: 0 = reachable, 1 = not reachable
+check_phoenix_connectivity() {
+    if curl -s --max-time 3 -o /dev/null -w "" "$PHOENIX_ENDPOINT/health" 2>/dev/null; then
+        log_success "Phoenix observability connected"
+        log_info "Phoenix UI: http://localhost:38060"
+        return 0
+    else
+        log_warn "Phoenix not reachable at $PHOENIX_ENDPOINT (optional)"
+        return 1
+    fi
+}
+
+# Check if Cline credentials exist and print status/instructions
+# Cline authenticates via VS Code extension UI, not CLI
+check_cline_credentials() {
+    log_info "Cline uses VS Code extension for authentication"
+    echo ""
+    echo "========================================"
+    echo "  Cline Authentication"
+    echo "========================================"
+    echo ""
+    echo "Cline authenticates through the VS Code extension UI."
+    echo ""
+    echo "To authenticate:"
+    echo "  1. Open VS Code"
+    echo "  2. Click the Cline icon in the sidebar"
+    echo "  3. Click 'Sign In' and authenticate via Claude"
+    echo ""
+    echo "Your credentials are stored in the VS Code extension settings."
+    echo ""
+    return 0
+}
+
 # Check credentials for an agent
 # Returns: 0 = found, 1 = not found
 check_credentials_for_agent() {
@@ -172,6 +209,9 @@ check_credentials_for_agent() {
             ;;
         codex)
             check_codex_credentials
+            ;;
+        cline)
+            check_cline_credentials
             ;;
         *)
             log_warn "Unknown agent for credential check: $agent"
@@ -194,6 +234,11 @@ check_credentials_for_profile() {
         fi
     done
 
+    # Check Phoenix connectivity for profiles with OpenCode (non-fatal)
+    if echo "$agents" | grep -q "opencode"; then
+        check_phoenix_connectivity || true
+    fi
+
     return $all_found
 }
 
@@ -204,7 +249,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
         check_credentials_for_agent "$agent"
     else
         echo "Usage: $0 <agent>"
-        echo "Available agents: claude, opencode, codex"
+        echo "Available agents: claude, opencode, codex, cline"
         exit 1
     fi
 fi
