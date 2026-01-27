@@ -10,6 +10,7 @@ const COUNTDOWN_INTERVAL_MS = 1000;
 const LAUNCH_DELAY_MS = 500;
 const ANIMATION_FPS = 60;
 const ANIMATION_INTERVAL_MS = 1000 / ANIMATION_FPS;
+const PLAYBACK_SPEED = 1.5;
 
 interface FlightResult {
   maxAltitude: number;
@@ -89,17 +90,20 @@ export function useFlight() {
           },
         }));
 
+        let animationTime = 0;
         animationTimerRef.current = setInterval(() => {
+          animationTime += ANIMATION_INTERVAL_MS * PLAYBACK_SPEED;
+          const targetFrame = Math.floor(animationTime / ANIMATION_INTERVAL_MS);
+
           setState((prev) => {
-            const nextFrame = prev.currentFrame + 1;
-            if (nextFrame >= prev.trajectory.length) {
+            if (targetFrame >= prev.trajectory.length) {
               if (animationTimerRef.current !== null) {
                 clearInterval(animationTimerRef.current);
                 animationTimerRef.current = null;
               }
-              return { ...prev, phase: "landed", currentFrame: nextFrame - 1 };
+              return { ...prev, phase: "landed", currentFrame: prev.trajectory.length - 1 };
             }
-            return { ...prev, currentFrame: nextFrame };
+            return { ...prev, currentFrame: targetFrame };
           });
         }, ANIMATION_INTERVAL_MS);
       };
