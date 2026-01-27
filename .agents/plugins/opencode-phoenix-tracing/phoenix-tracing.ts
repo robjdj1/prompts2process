@@ -99,7 +99,7 @@ async function forceFlush(): Promise<void> {
 function initTracer(projectName: string): void {
   if (provider) return;
 
-  const endpoint = process.env.PHOENIX_ENDPOINT || "http://localhost:19060";
+  const endpoint = process.env.PHOENIX_ENDPOINT || "http://localhost:38060";
   const useBatch = process.env.OPENCODE_PHOENIX_BATCH !== "false";
 
   log(`initTracer: endpoint=${endpoint}, project=${projectName}, batch=${useBatch}`);

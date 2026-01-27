@@ -6,21 +6,23 @@
 #   docker compose -f docker-compose.phoenix.yml down
 #
 # Ports:
-#   - 19060: Phoenix UI + OTLP HTTP collector
-#   - 19061: OTLP gRPC collector
+#   - 38060: Phoenix UI + OTLP HTTP collector
+#   - 38061: OTLP gRPC collector
 #
 # Environment:
-#   PHOENIX_PORT (default: 19060) - HTTP/UI port
-#   PHOENIX_GRPC_PORT (default: 19061) - gRPC port
+#   PHOENIX_PORT (default: 38060) - HTTP/UI port
+#   PHOENIX_GRPC_PORT (default: 38061) - gRPC port
 #   PHOENIX_DB_PASSWORD (default: phoenix) - PostgreSQL password
+
+name: prompts2process
 
 services:
   phoenix:
     image: arizephoenix/phoenix:12.28.1
-    container_name: agentic-phoenix
+    container_name: prompts2process-phoenix
     ports:
-      - "${PHOENIX_PORT:-19060}:6006"
-      - "${PHOENIX_GRPC_PORT:-19061}:4317"
+      - "${PHOENIX_PORT:-38060}:6006"
+      - "${PHOENIX_GRPC_PORT:-38061}:4317"
     environment:
       - PHOENIX_SQL_DATABASE_URL=postgresql://phoenix:${PHOENIX_DB_PASSWORD:-phoenix}@phoenix_db:5432/phoenix
       - PHOENIX_ENABLE_PROMETHEUS=true
@@ -41,7 +43,7 @@ services:
 
   phoenix_db:
     image: postgres:16-alpine
-    container_name: agentic-phoenix-db
+    container_name: prompts2process-phoenix-db
     environment:
       - POSTGRES_USER=phoenix
       - POSTGRES_PASSWORD=${PHOENIX_DB_PASSWORD:-phoenix}
