@@ -19,7 +19,7 @@ import {
 } from "@opentelemetry/api";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { BatchSpanProcessor, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { appendFileSync } from "fs";
+import { appendFileSync, readFileSync } from "fs";
 
 const TRACER_NAME = "opencode-phoenix";
 const LOG_FILE = "/tmp/phoenix-tracing.log";
@@ -96,10 +96,32 @@ async function forceFlush(): Promise<void> {
   }
 }
 
+function getPhoenixEndpoint(): string {
+  // First check environment variable
+  if (process.env.PHOENIX_ENDPOINT) {
+    return process.env.PHOENIX_ENDPOINT;
+  }
+
+  // Check for endpoint file written by devcontainer setup
+  const endpointFile = `${process.env.HOME}/.phoenix-endpoint`;
+  try {
+    const content = readFileSync(endpointFile, "utf-8");
+    const match = content.match(/PHOENIX_ENDPOINT=(.+)/);
+    if (match?.[1]) {
+      return match[1].trim();
+    }
+  } catch {
+    // File doesn't exist or can't be read
+  }
+
+  // Default fallback - use container network endpoint for devcontainer compatibility
+  return "http://prompts2process-phoenix:6006";
+}
+
 function initTracer(projectName: string): void {
   if (provider) return;
 
-  const endpoint = process.env.PHOENIX_ENDPOINT || "http://localhost:38060";
+  const endpoint = getPhoenixEndpoint();
   const useBatch = process.env.OPENCODE_PHOENIX_BATCH !== "false";
 
   log(`initTracer: endpoint=${endpoint}, project=${projectName}, batch=${useBatch}`);

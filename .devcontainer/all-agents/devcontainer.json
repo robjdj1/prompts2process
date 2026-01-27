@@ -12,6 +12,7 @@
     }
   },
   "runArgs": [
+    "--network=prompts2process_phoenix-network",
     "--add-host=host.docker.internal:host-gateway",
     "--label=com.docker.compose.project=prompts2process"
   ],
@@ -24,7 +25,7 @@
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     "CODEX_HOME": "/home/vscode/.codex",
-    "PHOENIX_ENDPOINT": "http://host.docker.internal:38060",
+    "PHOENIX_ENDPOINT": "http://prompts2process-phoenix:6006",
     "OPENCODE_PHOENIX_DEBUG": "true"
   },
   "forwardPorts": [35101, 35800, 35806, 38060, 38061],

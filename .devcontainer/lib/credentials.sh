@@ -163,15 +163,34 @@ check_codex_credentials() {
 
 # Check Phoenix observability connectivity
 # Returns: 0 = reachable, 1 = not reachable
+# Tries multiple endpoints for cross-platform compatibility (Mac Docker Desktop)
 check_phoenix_connectivity() {
-    if curl -s --max-time 3 -o /dev/null -w "" "$PHOENIX_ENDPOINT/health" 2>/dev/null; then
-        log_success "Phoenix observability connected"
-        log_info "Phoenix UI: http://localhost:38060"
-        return 0
-    else
-        log_warn "Phoenix not reachable at $PHOENIX_ENDPOINT (optional)"
-        return 1
-    fi
+    # Try multiple endpoints for cross-platform compatibility
+    # Container network endpoint is primary (direct container-to-container)
+    # Fallbacks for different Docker networking configurations
+    local endpoints=(
+        "http://prompts2process-phoenix:6006"
+        "${PHOENIX_ENDPOINT:-}"
+        "http://host.docker.internal:38060"
+        "http://localhost:38060"
+        "http://172.17.0.1:38060"
+    )
+
+    local phoenix_env_file="$HOME/.phoenix-endpoint"
+
+    for endpoint in "${endpoints[@]}"; do
+        if curl -s --max-time 2 -o /dev/null "$endpoint/health" 2>/dev/null; then
+            # Write to file for other processes (like OpenCode plugin)
+            echo "PHOENIX_ENDPOINT=$endpoint" > "$phoenix_env_file"
+            export PHOENIX_ENDPOINT="$endpoint"
+            log_success "Phoenix observability connected"
+            log_info "Phoenix UI: http://localhost:38060"
+            return 0
+        fi
+    done
+
+    log_warn "Phoenix not reachable"
+    return 1
 }
 
 # Check if Cline credentials exist and print status/instructions

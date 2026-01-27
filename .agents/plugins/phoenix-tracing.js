@@ -29317,7 +29317,7 @@ var OTLPTraceExporter2 = function(_super) {
 }(OTLPExporterNodeBase);
 // phoenix-tracing.ts
 var import_sdk_trace_base2 = __toESM(require_src7(), 1);
-import { appendFileSync } from "fs";
+import { appendFileSync, readFileSync } from "fs";
 var TRACER_NAME = "opencode-phoenix";
 var LOG_FILE = "/tmp/phoenix-tracing.log";
 var DEBUG_ENABLED = process.env.OPENCODE_PHOENIX_DEBUG === "true";
@@ -29366,10 +29366,24 @@ async function forceFlush() {
     log(`forceFlush: error - ${err}`);
   }
 }
+function getPhoenixEndpoint() {
+  if (process.env.PHOENIX_ENDPOINT) {
+    return process.env.PHOENIX_ENDPOINT;
+  }
+  const endpointFile = `${process.env.HOME}/.phoenix-endpoint`;
+  try {
+    const content = readFileSync(endpointFile, "utf-8");
+    const match = content.match(/PHOENIX_ENDPOINT=(.+)/);
+    if (match?.[1]) {
+      return match[1].trim();
+    }
+  } catch {}
+  return "http://prompts2process-phoenix:6006";
+}
 function initTracer(projectName) {
   if (provider)
     return;
-  const endpoint = process.env.PHOENIX_ENDPOINT || "http://localhost:38060";
+  const endpoint = getPhoenixEndpoint();
   const useBatch = process.env.OPENCODE_PHOENIX_BATCH !== "false";
   log(`initTracer: endpoint=${endpoint}, project=${projectName}, batch=${useBatch}`);
   try {

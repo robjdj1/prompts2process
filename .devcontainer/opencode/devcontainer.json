@@ -9,6 +9,7 @@
     }
   },
   "runArgs": [
+    "--network=prompts2process_phoenix-network",
     "--add-host=host.docker.internal:host-gateway",
     "--label=com.docker.compose.project=prompts2process"
   ],
@@ -17,7 +18,7 @@
     "source=${localEnv:HOME}/.local/share/opencode,target=/home/vscode/.local/share/opencode,type=bind"
   ],
   "containerEnv": {
-    "PHOENIX_ENDPOINT": "http://host.docker.internal:38060",
+    "PHOENIX_ENDPOINT": "http://prompts2process-phoenix:6006",
     "OPENCODE_PHOENIX_DEBUG": "true"
   },
   "forwardPorts": [35101, 35800, 35806, 38060, 38061],
