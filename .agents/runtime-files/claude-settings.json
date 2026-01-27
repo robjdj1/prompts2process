@@ -1,0 +1,24 @@
+{
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$CLAUDE_PROJECT_DIR/.agents/hooks/enforce-uv/claude.py"
+                    },
+                    {
+                        "type": "command",
+                        "command": "$CLAUDE_PROJECT_DIR/.agents/hooks/detect-dangerous-cmd/claude.py"
+                    }
+                ]
+            }
+        ]
+    },
+    "includeCoAuthoredBy": false,
+    "enableAllProjectMcpServers": true,
+    "enabledMcpjsonServers": [
+        "playwright"
+    ]
+}

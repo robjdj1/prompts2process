@@ -160,6 +160,30 @@ setup_opencode_directory() {
     done
 }
 
+# Setup Claude runtime files (settings.json)
+# Usage: setup_claude_runtime_files
+setup_claude_runtime_files() {
+    local workspace_root
+    workspace_root="$(get_workspace_root)"
+    local claude_dir="$workspace_root/.claude"
+    local agents_dir="$workspace_root/.agents"
+
+    if [[ ! -d "$agents_dir" ]]; then
+        log_warn ".agents directory not found, skipping Claude runtime files setup"
+        return 0
+    fi
+
+    mkdir -p "$claude_dir"
+
+    # Copy runtime settings.json
+    local source_settings="$agents_dir/runtime-files/claude-settings.json"
+    local target_settings="$claude_dir/settings.json"
+    if [[ -f "$source_settings" ]]; then
+        cp "$source_settings" "$target_settings"
+        log_info "Copied settings.json to .claude/"
+    fi
+}
+
 # Install Python dependencies using uv
 # Usage: install_python_deps
 install_python_deps() {
@@ -279,6 +303,11 @@ run_profile_setup() {
     agents="$(get_agents_for_profile "$profile")"
     if [[ "$agents" == *"opencode"* ]]; then
         setup_opencode_directory || true
+    fi
+
+    # Setup Claude runtime files if profile includes claude
+    if [[ "$agents" == *"claude"* ]]; then
+        setup_claude_runtime_files || true
     fi
 
     install_python_deps || true
