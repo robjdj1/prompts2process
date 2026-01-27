@@ -134,12 +134,13 @@ export function simulateFlight(design: RocketDesignInput): FlightSimulationResul
 
     if (prevPhase !== currentPhase) {
       const parachuteSize = Math.max(1, design.parachuteSize);
-      const landingSpeed = currentPhase === "recovery" ? -30 / parachuteSize : velocity;
+      const terminalVelocity = -30 / parachuteSize;
+      const isParachutePhase = currentPhase === "descent" || currentPhase === "recovery";
       phases.push({
         phase: currentPhase,
         timestamp: time,
         altitude: Math.max(0, altitude),
-        velocity: landingSpeed,
+        velocity: isParachutePhase ? terminalVelocity : velocity,
       });
     }
 

@@ -34,7 +34,7 @@ const GROUND_EXTENSION = 200;
 const NOSE_HEIGHT_BASE = 30;
 const LAUNCH_PAD_ALTITUDE_THRESHOLD = 50;
 const POWERED_ASCENT_VELOCITY_THRESHOLD = 10;
-const DESCENT_VELOCITY_THRESHOLD = -5;
+const DESCENT_VELOCITY_THRESHOLD = 0;
 
 export function scalePosition(
   altitude: number,
@@ -312,10 +312,7 @@ export function UnifiedRocketView({
         )}
       </g>
 
-      <g
-        className={styles.rocket}
-        transform={`translate(${rocketCenterX}, ${rocketY + cameraOffset}) rotate(${rotation}, 0, ${bodyHeight / 2})`}
-      >
+      <g className={styles.rocket} transform={`translate(${rocketCenterX}, ${rocketY + cameraOffset})`}>
         {showParachute && (
           <g className={styles.parachute}>
             <path
@@ -355,48 +352,50 @@ export function UnifiedRocketView({
           </g>
         )}
 
-        <path
-          data-testid="rocket-nose"
-          d={getNosePath(noseCone, bodyWidth, 0, -bodyHeight / 2)}
-          fill="url(#noseGradient)"
-          stroke="#C04010"
-          strokeWidth="1.5"
-        />
+        <g transform={`rotate(${rotation}, 0, ${bodyHeight / 2})`}>
+          <path
+            data-testid="rocket-nose"
+            d={getNosePath(noseCone, bodyWidth, 0, -bodyHeight / 2)}
+            fill="url(#noseGradient)"
+            stroke="#C04010"
+            strokeWidth="1.5"
+          />
 
-        <rect
-          data-testid="rocket-body"
-          x={-bodyWidth / 2}
-          y={-bodyHeight / 2}
-          width={bodyWidth}
-          height={bodyHeight}
-          fill="url(#bodyGradient)"
-          stroke="#707070"
-          strokeWidth="1.5"
-        />
+          <rect
+            data-testid="rocket-body"
+            x={-bodyWidth / 2}
+            y={-bodyHeight / 2}
+            width={bodyWidth}
+            height={bodyHeight}
+            fill="url(#bodyGradient)"
+            stroke="#707070"
+            strokeWidth="1.5"
+          />
 
-        <g transform={`translate(${-rocketCenterX}, ${-rocketBaseY + bodyHeight / 2})`}>{fins}</g>
+          <g transform={`translate(${-rocketCenterX}, ${-rocketBaseY + bodyHeight / 2})`}>{fins}</g>
 
-        <polygon
-          points={`${-bodyWidth / 4},${bodyHeight / 2} ${bodyWidth / 4},${bodyHeight / 2} ${bodyWidth / 3},${bodyHeight / 2 + 15} ${-bodyWidth / 3},${bodyHeight / 2 + 15}`}
-          fill="url(#nozzleGradient)"
-          stroke="#1A2F2F"
-          strokeWidth="1"
-        />
+          <polygon
+            points={`${-bodyWidth / 4},${bodyHeight / 2} ${bodyWidth / 4},${bodyHeight / 2} ${bodyWidth / 3},${bodyHeight / 2 + 15} ${-bodyWidth / 3},${bodyHeight / 2 + 15}`}
+            fill="url(#nozzleGradient)"
+            stroke="#1A2F2F"
+            strokeWidth="1"
+          />
 
-        {showExhaust && (
-          <g className={styles.exhaust}>
-            <ellipse cx="0" cy={bodyHeight / 2 + 35} rx="12" ry="25" fill="url(#exhaustGradient)" />
-            <ellipse
-              cx="0"
-              cy={bodyHeight / 2 + 30}
-              rx="8"
-              ry="18"
-              fill="#FBBF24"
-              opacity="0.8"
-              className={styles.exhaustCore}
-            />
-          </g>
-        )}
+          {showExhaust && (
+            <g className={styles.exhaust}>
+              <ellipse cx="0" cy={bodyHeight / 2 + 35} rx="12" ry="25" fill="url(#exhaustGradient)" />
+              <ellipse
+                cx="0"
+                cy={bodyHeight / 2 + 30}
+                rx="8"
+                ry="18"
+                fill="#FBBF24"
+                opacity="0.8"
+                className={styles.exhaustCore}
+              />
+            </g>
+          )}
+        </g>
       </g>
     </svg>
   );

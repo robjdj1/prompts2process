@@ -227,6 +227,20 @@ describe("simulateFlight", () => {
       const landing = result.phases[result.phases.length - 1].velocity;
       expect(landing).toBeLessThanOrEqual(0);
     });
+
+    test("descent phase velocity triggers parachute visibility", () => {
+      const result = simulateFlight(baseDesign);
+      const descentPhase = result.phases.find((p) => p.phase === "descent");
+      expect(descentPhase).toBeDefined();
+      expect(descentPhase!.velocity).toBeLessThan(0);
+    });
+
+    test("descent phase velocity equals terminal velocity for parachute size", () => {
+      const result = simulateFlight(baseDesign);
+      const descentPhase = result.phases.find((p) => p.phase === "descent");
+      const expectedTerminalVelocity = -30 / baseDesign.parachuteSize;
+      expect(descentPhase!.velocity).toBe(expectedTerminalVelocity);
+    });
   });
 
   describe("stability affects success", () => {

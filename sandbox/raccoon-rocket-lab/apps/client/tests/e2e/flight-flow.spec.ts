@@ -70,6 +70,24 @@ test.describe("Flight Flow - User Journeys", () => {
     expect(Number(score)).toBeGreaterThanOrEqual(0);
   });
 
+  test("parachute appears above rocket during descent", async ({ page }) => {
+    // Launch rocket
+    await page.getByRole("button", { name: "Launch" }).click();
+
+    // Wait for descent phase - parachute should be visible
+    const parachute = page.locator('path[fill="url(#parachuteGradient)"]');
+    await expect(parachute).toBeVisible({ timeout: 15000 });
+
+    // Get actual screen positions
+    const parachuteBox = await parachute.boundingBox();
+    const rocketBody = page.locator('[data-testid="rocket-body"]');
+    const bodyBox = await rocketBody.boundingBox();
+
+    // BEHAVIOR: Parachute must be ABOVE rocket body on screen
+    // (smaller Y = higher on screen)
+    expect(parachuteBox!.y).toBeLessThan(bodyBox!.y);
+  });
+
   test("different designs produce different max altitudes", async ({ page }) => {
     // First flight with default settings
     await page.getByRole("button", { name: "Launch" }).click();

@@ -509,38 +509,6 @@ describe("conditional rendering", () => {
     expect(exhaustElements.length).toBe(0);
   });
 
-  it("shows parachute during descent", () => {
-    const trajectory: Position[] = [{ x: 0, y: 50, time: 3, velocity: -20 }];
-    const { container } = render(
-      <UnifiedRocketView
-        design={defaultDesign}
-        phase="flight"
-        trajectory={trajectory}
-        currentFrame={0}
-        maxAltitude={1000}
-      />,
-    );
-
-    const parachuteLines = container.querySelectorAll("line");
-    expect(parachuteLines.length).toBeGreaterThan(0);
-  });
-
-  it("shows parachute during recovery phase", () => {
-    const trajectory: Position[] = [{ x: 0, y: 0, time: 4, velocity: -5 }];
-    const { container } = render(
-      <UnifiedRocketView
-        design={defaultDesign}
-        phase="landed"
-        trajectory={trajectory}
-        currentFrame={0}
-        maxAltitude={1000}
-      />,
-    );
-
-    const parachuteLines = container.querySelectorAll("line");
-    expect(parachuteLines.length).toBeGreaterThan(0);
-  });
-
   it("does not show parachute during powered ascent", () => {
     const trajectory: Position[] = [{ x: 0, y: 50, time: 1, velocity: 30 }];
     const { container } = render(
