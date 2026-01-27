@@ -8,8 +8,8 @@ ARG INSTALL_OPENCODE=false
 ARG INSTALL_CODEX=false
 ARG INSTALL_CLINE=false
 
-# Install Node.js 22
-RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+# Install Node.js 24
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get install -y nodejs \
     && npm install -g npm@latest
 
