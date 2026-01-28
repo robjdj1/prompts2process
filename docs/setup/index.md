@@ -16,7 +16,7 @@ Complete these steps first, regardless of which environment path you choose.
 ### Clone Repository
 
 ```bash
-git clone <repo-url>
+git clone https://gitlab.com/cfi-pub/prompts2process
 cd prompts2process
 ```
 
