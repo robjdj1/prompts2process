@@ -1,4 +1,4 @@
-.PHONY: install doc-serve doc-serve-background doc-stop doc-status build clean test web web-background web-down web-status
+.PHONY: install doc-serve doc-serve-background doc-stop doc-status build clean test web web-background web-down web-status mutation deadcode
 .PHONY: devcontainer-install-cli devcontainer-test devcontainer-test-all devcontainer-test-parallel-isolated
 
 WEBAPP_DIR := sandbox/raccoon-rocket-lab
@@ -62,6 +62,9 @@ test:
 	@$(MAKE) -C $(WEBAPP_DIR) test
 
 web web-background web-down web-status:
+	@$(MAKE) -C $(WEBAPP_DIR) $@
+
+mutation deadcode:
 	@$(MAKE) -C $(WEBAPP_DIR) $@
 
 devcontainer-install-cli: install-cli
