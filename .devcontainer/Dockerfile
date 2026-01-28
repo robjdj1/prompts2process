@@ -16,7 +16,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
 # Install Bun runtime
 RUN curl -fsSL https://bun.sh/install | bash \
     && mv /root/.bun/bin/bun /usr/local/bin/bun \
-    && mv /root/.bun/bin/bunx /usr/local/bin/bunx
+    && ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
 # Install uv for Python management
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh \

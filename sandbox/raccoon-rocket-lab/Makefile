@@ -46,4 +46,4 @@ mutation:
 
 deadcode:
 	@echo "Running dead code analysis..."
-	@bunx knip
+	@bun x knip
