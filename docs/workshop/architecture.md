@@ -41,19 +41,28 @@ flowchart TB
 
 | Layer | Technology | Version | Purpose |
 |-------|------------|---------|---------|
-| Runtime | Bun | 1.1.0 | Package manager, runtime, bundler |
-| Frontend | React | 19.0.0 | UI framework |
-| Build Tool | Vite | 6.0.0 | Dev server, production bundler |
+| Runtime | Bun | 1.3.7 | Package manager, runtime, bundler |
+| Frontend | React | 19.2.4 | UI framework |
+| Build Tool | Vite | 7.3.1 | Dev server, production bundler |
 | Data Fetching | TanStack Query | 5.90.20 | Server state management |
-| Backend | Hono | 4.6.0 | Web framework |
-| Validation | Zod | 3.24.0 | Schema validation |
+| Backend | Hono | 4.11.7 | Web framework |
+| Validation | Zod | 4.3.6 | Schema validation |
 | Database | SQLite | Native | Persistent storage |
 | Unit Testing | Vitest | 4.0.18 | Test runner |
 | E2E Testing | Playwright | 1.58.0 | Browser automation |
 | Mutation Testing | Stryker | 9.4.0 | Test quality analysis |
-| Linting | Biome | 2.3.12 | Formatting and linting |
+| Linting | Biome | 2.3.13 | Formatting and linting |
 | Dead Code | Knip | 5.82.1 | Unused code detection |
-| Orchestration | Turborepo | 2.3.0 | Monorepo task runner |
+| Orchestration | Turborepo | 2.7.6 | Monorepo task runner |
+
+### Additional Runtime Dependencies
+
+| Package | Version | Purpose |
+|---------|---------|---------|
+| @hono/zod-validator | ^0.7.6 | Hono middleware for Zod schema validation |
+| @tanstack/react-query-devtools | ^5.91.2 | Query debugging and inspection tools |
+| @testing-library/react | - | React component testing utilities |
+| @testing-library/dom | - | DOM testing utilities |
 
 ## Monorepo Structure
 
@@ -93,13 +102,25 @@ sandbox/raccoon-rocket-lab/
 │   │   │   ├── components/  # UI components
 │   │   │   ├── hooks/       # State management
 │   │   │   ├── lib/         # Utilities
-│   │   │   └── queries/     # TanStack Query configs
-│   │   └── tests/           # Unit and E2E tests
+│   │   │   ├── queries/     # TanStack Query configs
+│   │   │   └── styles/      # CSS and styling
+│   │   └── tests/
+│   │       ├── e2e/         # End-to-end tests
+│   │       ├── unit/        # Unit tests
+│   │       └── infrastructure/  # Client infrastructure tests
 │   └── server/              # Hono backend
 │       └── src/
 │           └── routes/      # API endpoints
 ├── packages/
 │   └── shared/              # Shared types and schemas
+├── specs/                   # Requirements and feature specifications
+│   ├── requirements/        # Project requirements
+│   └── features/            # Feature specifications
+├── tests/                   # Root-level infrastructure tests
+│   └── infrastructure/
+│       ├── biome/           # Linting infrastructure tests
+│       ├── deadcode/        # Dead code analysis tests
+│       └── integration/     # Cross-package integration tests
 ├── turbo.json               # Build pipeline config
 ├── biome.json               # Linting config
 ├── knip.json                # Dead code config
@@ -147,6 +168,10 @@ flowchart TD
 | LaunchPad | Countdown display |
 | FlightView | Flight trajectory visualization |
 | Scoreboard | Final score display |
+
+**Unified View Pattern:**
+
+The `UnifiedRocketView.tsx` component consolidates both design and mission views into a single component, managing the transition between rocket design and flight observation phases. This pattern reduces code duplication and provides a consistent user experience across application states.
 
 ### State Management
 
@@ -308,21 +333,30 @@ flowchart LR
 
 ### Vite Proxy Configuration
 
-The client proxies API requests to the backend:
+The client proxies API requests to the backend. Environment variables provide flexibility for distributed deployments:
 
 ```typescript
 // vite.config.ts
 export default defineConfig({
   server: {
+    host: process.env.HOST || '0.0.0.0',
+    port: parseInt(process.env.PORT || '35806'),
     proxy: {
       '/api': {
-        target: process.env.API_URL || 'http://localhost:35800',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:35800',
         changeOrigin: true
       }
     }
   }
 })
 ```
+
+| Environment Variable | Default | Purpose |
+|---------------------|---------|---------|
+| `HOST` | `0.0.0.0` | Dev server bind address |
+| `PORT` | `35806` | Dev server port |
+| `VITE_API_PROXY_TARGET` | `http://localhost:35800` | Backend API URL for proxy |
+| `PLAYWRIGHT_BASE_URL` | `http://127.0.0.1:35806` | E2E test target URL |
 
 ## Flight Simulation
 
@@ -382,14 +416,25 @@ stability = 2 * (finSize/10) * (finCount/3) + 0.5 - (bodyDiameter-2)/3
 Configuration in `vitest.config.ts`:
 
 - Environment: jsdom
-- Test patterns: `src/**/*.test.ts(x)`, `tests/unit/**/*.test.ts(x)`
+- Test patterns: `src/**/*.{test,spec}.ts(x)`, `tests/**/*.{test,spec}.ts(x)`
 - Global assertions enabled
 - Setup file: `tests/setup.ts`
+- Infrastructure tests included from `tests/infrastructure/`
 
 ```bash
 bun run test         # Run tests
 bun run test:watch   # Watch mode
 ```
+
+### Infrastructure Tests
+
+Root-level infrastructure tests validate tooling and cross-package integration:
+
+| Category | Location | Purpose |
+|----------|----------|---------|
+| Biome | `tests/infrastructure/biome/` | Linting configuration validation |
+| Dead Code | `tests/infrastructure/deadcode/` | Knip configuration validation |
+| Integration | `tests/infrastructure/integration/` | Cross-package dependency checks |
 
 ### E2E Tests (Playwright)
 
@@ -397,8 +442,9 @@ Configuration in `playwright.config.ts`:
 
 - Browser: Chromium
 - Test directory: `tests/e2e`
-- Base URL: `http://127.0.0.1:35806`
-- Automatic dev server startup
+- Base URL: `http://127.0.0.1:35806` (configurable via `PLAYWRIGHT_BASE_URL`)
+- Automatic dev server startup (CI-aware with `reuseExistingServer`)
+- Trace retention on test failure for debugging
 
 ```bash
 bun run test:e2e     # Run E2E tests
@@ -504,16 +550,28 @@ Build artifacts:
 
 | Service | Port | Image |
 |---------|------|-------|
-| client | 35806 | `oven/bun:1.1` |
-| server | 35800 | `oven/bun:1.1` |
+| client | 35806 | `oven/bun:1.3` |
+| server | 35800 | `oven/bun:1.3` |
 | playwright | - | `mcr.microsoft.com/playwright` |
+
+### Health Checks
+
+Services include health check configurations for orchestration reliability:
+
+```yaml
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:35800/api/health"]
+  interval: 5s
+  timeout: 3s
+  retries: 5
+```
 
 ### Test Environment
 
 The `docker-compose.test.yml` orchestrates E2E testing:
 
 1. Server starts and exposes health endpoint
-2. Client waits for server health check
+2. Client waits for server health check (using `depends_on` with condition)
 3. Playwright container runs tests against client
 
 ## Development Commands
