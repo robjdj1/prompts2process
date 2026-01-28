@@ -17,9 +17,10 @@ usage_examples:
 ---
 
 # Slop Test Review 
-Perform a 
+Perform a slop test review utilizing the following process. 
 
 # Arguments
+$FILEPATH 
 
 # Instructions 
 1. Run the existing tests.
