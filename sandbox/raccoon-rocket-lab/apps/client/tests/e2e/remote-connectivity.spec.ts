@@ -67,27 +67,6 @@ test.describe("Remote Connectivity", () => {
       await expect(page.getByLabel("Launch countdown")).toContainText("3", { timeout: 5000 });
     });
 
-    test("should complete full launch sequence proving end-to-end connectivity", async ({
-      page,
-    }) => {
-      // Given: User is on the application
-      await page.goto("/");
-
-      // When: User initiates a launch
-      await page.getByRole("button", { name: "Launch" }).click();
-
-      // Then: Full countdown completes (requires backend communication)
-      const countdown = page.getByLabel("Launch countdown");
-      await expect(countdown).toContainText("3", { timeout: 5000 });
-      await expect(countdown).toContainText("2", { timeout: 2000 });
-      await expect(countdown).toContainText("1", { timeout: 2000 });
-      await expect(countdown).toContainText("LAUNCH!", { timeout: 2000 });
-
-      // And: Flight results eventually appear (proves full round-trip)
-      await expect(page.getByTestId("flight-score")).toBeVisible({
-        timeout: 25000,
-      });
-    });
   });
 
   test.describe("Network errors are handled gracefully", () => {

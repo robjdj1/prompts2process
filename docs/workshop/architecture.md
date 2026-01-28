@@ -397,7 +397,7 @@ Configuration in `playwright.config.ts`:
 
 - Browser: Chromium
 - Test directory: `tests/e2e`
-- Base URL: `http://127.0.0.1:35807`
+- Base URL: `http://127.0.0.1:35806`
 - Automatic dev server startup
 
 ```bash
