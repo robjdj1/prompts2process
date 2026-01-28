@@ -5,41 +5,15 @@ Get your development environment ready before the workshop.
 ## Setup Overview
 
 Workshop setup has two phases:
-1. **Common Setup** - Required for all participants (authentication and repository)
+1. **Common Setup** - Required for all participants 
 2. **Environment Setup** - Choose devcontainer or host machine path
 
 ## Common Setup (Everyone)
 
 Complete these steps first, regardless of which environment path you choose.
 
-### 1. Install Claude Code CLI
 
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-### 2. Authenticate Claude Code
-
-```bash
-claude
-```
-
-Follow the prompts to enter your Anthropic API key from [console.anthropic.com](https://console.anthropic.com).
-
-This creates `~/.claude/.credentials.json` with your credentials.
-
-### 3. Authenticate OpenCode (Optional)
-
-Only needed if you want to use both agents:
-
-```bash
-npm install -g @opencode-ai/cli
-opencode auth
-```
-
-Enter your OpenRouter API key from [openrouter.ai](https://openrouter.ai).
-
-### 4. Clone Repository
+### Clone Repository
 
 ```bash
 git clone <repo-url>
@@ -72,21 +46,13 @@ Best for consistent, pre-configured environments with all tools installed.
 
 ### Host Machine
 
-Install tools directly on your machine without Docker.
+Install tools directly on your machine without Docker. There is an /install command you can use with your agent of choice to help walk you through the process. 
 
-**Pros:**
-- No Docker required
-- Faster startup after initial setup
-- Direct access to tools
-
-**Cons:**
-- Manual tool installation
-- Environment varies by system
-- Potential conflicts with existing tools
+[Install Slash Command](https://gitlab.com/cfi-pub/prompts2process/-/blob/main/.agents/commands/install.md?ref_type=heads)
 
 **Prerequisites:**
-- Node.js 22+ - Via [nvm](https://github.com/nvm-sh/nvm) or package manager
-- Bun Runtime - From [bun.sh](https://bun.sh)
+- Node.js 24+ - Via [nvm](https://github.com/nvm-sh/nvm) or package manager
+- Bun Runtime 1.3.x - From [bun.sh](https://bun.sh)
 - Python 3.12+ - Via package manager
 - uv - From [astral.sh/uv](https://astral.sh/uv)
 
@@ -94,7 +60,7 @@ Install tools directly on your machine without Docker.
 
 ## Quick Reference
 
-### Devcontainer Quick Start
+### Devcontainer Quick Start (Recommended)
 
 After completing common setup above:
 
@@ -104,7 +70,7 @@ After completing common setup above:
 
 If the prompt doesn't appear, use Command Palette (Cmd/Ctrl+Shift+P) and select "Dev Containers: Reopen in Container".
 
-The VS Code extension handles port forwarding automatically.
+The VS Code extension should handle port forwarding automatically.
 
 [Full devcontainer instructions →](devcontainer.md)
 
@@ -146,12 +112,3 @@ Once your environment is set up:
 
 1. Review the [workshop overview](../index.md)
 2. Explore the concepts and tools documentation
-
-## Getting Help
-
-If you encounter issues during setup:
-
-1. Check the troubleshooting section in your setup guide ([devcontainer](devcontainer.md#troubleshooting) / [host](host.md#troubleshooting))
-2. Review your system meets prerequisites
-3. Try the alternative setup path
-4. Ask for help during the workshop session

@@ -2,7 +2,7 @@
 
 Set up your development environment using Docker devcontainers for a consistent, pre-configured experience.
 
-**Prerequisites:** Complete the [common setup steps](index.md#common-setup-everyone) first (authentication and repository cloning).
+**Prerequisites:** Complete the [common setup steps](index.md#common-setup-everyone) first.
 
 ## Overview
 
@@ -25,8 +25,9 @@ Choose the profile that matches your workshop needs:
 
 ## Setup Steps
 
-### 1. Authenticate on host 
-For opencode and codex authenticating on your host system first can make the devcontainer setup more smooth (it can often be more difficult to properly set up ports from inside a sandbox). Unfortunately Claude needs to be authenticate from inside the container once, but will then remain connected in future sessions. 
+### 1. Authentication Notes
+
+The devcontainer attempts to map host credentials into the container on a best-effort basis. Effectiveness varies by host OS and agent. If credentials are not detected, you will need to authenticate from inside the container after setup.
 
 ### 2. Install Docker and VS Code Dev Containers Extension
 
@@ -60,20 +61,22 @@ The container will:
 - Configure the development environment
 - Open VS Code connected to the container
 
-### 5. Verify Installation
+### 4. Authenticate and Verify
 
 Once inside the container:
 
 ```bash
-# Check Claude Code version 
-claude --version # or codex, cline, opencode, etc
+# Check versions (will prompt for authentication if credentials were not mapped)
+claude --version  # or codex, cline, opencode, etc
 
 # Start the sandbox application
 make web
 ```
 
+If host credentials were not mapped successfully, you will be prompted to authenticate on first run.
 
-### 6. Access the Application
+
+### 5. Access the Application
 
 Open your browser to `http://localhost:35806` to see the Raccoon Rocket Lab interface.
 

@@ -2,7 +2,7 @@
 
 Set up your development environment directly on your host machine without Docker.
 
-**Prerequisites:** Complete the [common setup steps](index.md#common-setup-everyone) first (authentication and repository cloning).
+**Prerequisites:** Complete the [common setup steps](index.md#common-setup-everyone) first (API keys and repository cloning).
 
 ## Overview
 Getting a working setup when running in your base host can be difficult. Use the /install command with your agent of choice to help translate and walk through the process appropriate for your host. It is HIGHLY recommended you perform this action while in plan mode or in a mode that requires explicit permission for actions. 
