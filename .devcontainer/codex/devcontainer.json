@@ -14,7 +14,25 @@
   "containerEnv": {
     "CODEX_HOME": "/home/vscode/.codex"
   },
-  "forwardPorts": [35101, 35800, 35806],
+  "forwardPorts": [1455, 35101, 35800, 35806],
+  "portsAttributes": {
+    "1455": {
+      "label": "Codex Auth",
+      "onAutoForward": "silent"
+    },
+    "35101": {
+      "label": "Documentation",
+      "onAutoForward": "silent"
+    },
+    "35800": {
+      "label": "Sandbox API",
+      "onAutoForward": "silent"
+    },
+    "35806": {
+      "label": "Sandbox UI",
+      "onAutoForward": "notify"
+    }
+  },
   "postCreateCommand": "bash .devcontainer/codex/post-create.sh",
   "customizations": {
     "vscode": {

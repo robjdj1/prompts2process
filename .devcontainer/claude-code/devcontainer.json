@@ -16,6 +16,20 @@
   },
   "capAdd": ["NET_ADMIN", "NET_RAW"],
   "forwardPorts": [35101, 35800, 35806],
+  "portsAttributes": {
+    "35101": {
+      "label": "Documentation",
+      "onAutoForward": "silent"
+    },
+    "35800": {
+      "label": "Sandbox API",
+      "onAutoForward": "silent"
+    },
+    "35806": {
+      "label": "Sandbox UI",
+      "onAutoForward": "notify"
+    }
+  },
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "postCreateCommand": "bash .devcontainer/claude-code/post-create.sh",
   "customizations": {

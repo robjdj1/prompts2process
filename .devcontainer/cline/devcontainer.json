@@ -16,6 +16,28 @@
     "PHOENIX_ENDPOINT": "http://host.docker.internal:38060"
   },
   "forwardPorts": [35101, 35800, 35806, 38060, 38061],
+  "portsAttributes": {
+    "35101": {
+      "label": "Documentation",
+      "onAutoForward": "silent"
+    },
+    "35800": {
+      "label": "Sandbox API",
+      "onAutoForward": "silent"
+    },
+    "35806": {
+      "label": "Sandbox UI",
+      "onAutoForward": "notify"
+    },
+    "38060": {
+      "label": "Phoenix UI",
+      "onAutoForward": "silent"
+    },
+    "38061": {
+      "label": "Phoenix gRPC",
+      "onAutoForward": "silent"
+    }
+  },
   "postCreateCommand": "bash .devcontainer/cline/post-create.sh",
   "customizations": {
     "vscode": {

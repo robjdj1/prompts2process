@@ -15,6 +15,20 @@
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
   "forwardPorts": [35101, 35800, 35806],
+  "portsAttributes": {
+    "35101": {
+      "label": "Documentation",
+      "onAutoForward": "silent"
+    },
+    "35800": {
+      "label": "Sandbox API",
+      "onAutoForward": "silent"
+    },
+    "35806": {
+      "label": "Sandbox UI",
+      "onAutoForward": "notify"
+    }
+  },
   "postCreateCommand": "bash .devcontainer/claude-code-standard/post-create.sh",
   "customizations": {
     "vscode": {
